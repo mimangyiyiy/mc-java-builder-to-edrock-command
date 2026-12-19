@@ -1,11 +1,5 @@
- 
- 
- 
- 
- 
- 
- 
 const META = 'mc-app-meta', PREFIX = 'mc-app-cache-', MANIFEST = './manifest.json';
+const FALLBACK = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连接中</title></head><body style="font-family:sans-serif;text-align:center;padding:3rem"><h2>网站正在连接</h2><p>网络不稳定，请稍后重试。</p><button onclick="location.reload()">刷新重试</button></body></html>';
 
 function metaCache() { return caches.open(META); }
 async function getInstalledVersion() {
@@ -47,28 +41,44 @@ async function warmVersion(v) {
   postProgress(total, total, '下载完成，可以安装更新');
 }
 function normPath(p) { if (p === '/' || p === '') return '/index.html'; if (p.endsWith('/')) return p + 'index.html'; return p; }
+function cacheKey(url) { return url.origin + normPath(url.pathname); }
+
+async function findInCaches(key) {
+  try {
+    const ks = await caches.keys();
+    for (const k of ks) {
+      if (!k.startsWith(PREFIX)) continue;
+      try { const hit = await (await caches.open(k)).match(key); if (hit) return hit; } catch (_) {}
+    }
+  } catch (e) {}
+  return null;
+}
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
-    const installed = await getInstalledVersion();
-    if (!installed) {
-      let v = await serverVersion() || 'unknown';
-      await warmVersion(v);
-      await setInstalledVersion(v);
-    }
+    try {
+      const installed = await getInstalledVersion();
+      if (!installed) {
+        const v = await serverVersion() || 'unknown';
+        await warmVersion(v);
+        await setInstalledVersion(v);
+      }
+    } catch (err) {}
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const v = await getInstalledVersion();
-    const ks = await caches.keys();
-    await Promise.all(ks.map(k => {
-      if (k === META) return;
-      if (v && k === PREFIX + v) return;
-      if (k.startsWith(PREFIX)) return caches.delete(k);
-    }));
+    try {
+      const v = await getInstalledVersion();
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => {
+        if (k === META) return;
+        if (v && k === PREFIX + v) return;
+        if (k.startsWith(PREFIX)) return caches.delete(k);
+      }));
+    } catch (err) {}
     await self.clients.claim();
   })());
 });
@@ -78,54 +88,27 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
-   
-  if (url.pathname.endsWith('/version.json')) {
-    e.respondWith((async () => {
-      const v = await getInstalledVersion();
-      try {
-        const r = await fetch(req, { cache: 'no-cache' });
-        const c = await caches.open(PREFIX + v); c.put(url.origin + url.pathname, r.clone());
-        return r;
-      } catch (err) { const c = await caches.open(PREFIX + v); return (await c.match(url.origin + url.pathname)) || Response.error(); }
-    })());
-    return;
-  }
-
-   
-  if (url.pathname.endsWith('/pwa.js')) {
-    e.respondWith((async () => {
-      try { return await fetch(req, { cache: 'no-cache' }); } catch (err) { return Response.error(); }
-    })());
-    return;
-  }
-
   e.respondWith((async () => {
-    const v = await getInstalledVersion();
-    const c = await caches.open(PREFIX + v);
-    const key = url.origin + normPath(url.pathname);
-    const m = await c.match(key);
-    if (m) return m;
-
-     
-    if (isImage(url)) {
-      try { const r = await fetch(req, { cache: 'no-cache' }); if (r && r.status === 200 && r.type !== 'error') c.put(key, r.clone()); return r; } catch (err) { return Response.error(); }
-    }
-    if (url.pathname.endsWith('/manifest.json')) {
-      try { return await fetch(req, { cache: 'no-cache' }); } catch (e) { return Response.error(); }
-    }
-     
     try {
       const r = await fetch(req, { cache: 'no-cache' });
-      if (r && r.status === 200 && r.type !== 'error') c.put(key, r.clone());
+      if (!r || r.type === 'error') throw new Error('network error');
+      if (r.status === 200) {
+        try {
+          const v = await getInstalledVersion() || 'live';
+          const c = await caches.open(PREFIX + v);
+          await c.put(cacheKey(url), r.clone());
+        } catch (_) {}
+      }
       return r;
     } catch (err) {
-      const ks = await caches.keys();
-      for (const k of ks) {
-        if (!k.startsWith(PREFIX)) continue;
-        try { const hit = await (await caches.open(k)).match(key); if (hit) return hit; } catch (_) {}
+      const hit = await findInCaches(cacheKey(url));
+      if (hit) return hit;
+      if (req.mode === 'navigate') {
+        const home = await findInCaches(new URL('/', self.location.origin));
+        if (home) return home;
+        return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
-      return Response.error();
+      return new Response('', { status: 204 });
     }
   })());
 });
