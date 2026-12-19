@@ -41,7 +41,7 @@
         if (x !== y) return x > y ? 1 : -1;
       } else {
         var xs = String(x === undefined ? '' : x), ys = String(y === undefined ? '' : y);
-        if (xs !== ys) return xs > y ? 1 : -1;
+        if (xs !== ys) return xs > ys ? 1 : -1;
       }
     }
     return 0;
@@ -62,6 +62,29 @@
       }
     });
   }
+
+  function queryInstalledVersion(cb) {
+    var sc = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sc) { cb(null); return; }
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; cb(null); } }, 1500);
+    function onMsg(e) {
+      if (!e.data || e.data.type !== 'VERSION') return;
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { navigator.serviceWorker.removeEventListener('message', onMsg); } catch (_) {}
+      cb(e.data.version || null);
+    }
+    try {
+      navigator.serviceWorker.addEventListener('message', onMsg);
+      sc.postMessage({ type: 'GET_VERSION' });
+    } catch (e) {
+      clearTimeout(timer);
+      if (!done) { done = true; cb(null); }
+    }
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reg);
   else reg();
 
@@ -82,22 +105,24 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.v) return;
-        var cur = null;
-        try { cur = localStorage.getItem('app_version'); } catch (e) {}
-        if (cur === null) { try { localStorage.setItem('app_version', j.v); } catch (e) {} cur = j.v; }
-        setFooterVer(cur);
-        if (cmpVer(j.v, cur) <= 0) return;
-        detected = j;
-        var history = j.history || [];
-        if (!history.length && j.changelog && j.changelog.length) {
-          history = [{ v: j.v, date: '', changes: j.changelog }];
-        }
-        var logs = [];
-        for (var i = 0; i < history.length; i++) {
-          if (cmpVer(history[i].v, cur) > 0) logs.push(history[i]);
-        }
-        logs.sort(function (a, b) { return cmpVer(b.v, a.v); });
-        showUpdate(j.v, logs);
+        queryInstalledVersion(function (swVer) {
+          var cur = swVer || null;
+          if (!cur) { try { cur = localStorage.getItem('app_version'); } catch (e) {} }
+          if (!cur) { try { localStorage.setItem('app_version', j.v); } catch (e) {} cur = j.v; }
+          setFooterVer(cur);
+          if (cmpVer(j.v, cur) <= 0) return;
+          detected = j;
+          var history = j.history || [];
+          if (!history.length && j.changelog && j.changelog.length) {
+            history = [{ v: j.v, date: '', changes: j.changelog }];
+          }
+          var logs = [];
+          for (var i = 0; i < history.length; i++) {
+            if (cmpVer(history[i].v, cur) > 0) logs.push(history[i]);
+          }
+          logs.sort(function (a, b) { return cmpVer(b.v, a.v); });
+          showUpdate(j.v, logs);
+        });
       })
       .catch(function (e) { console.warn('更新检测失败', e); });
   }

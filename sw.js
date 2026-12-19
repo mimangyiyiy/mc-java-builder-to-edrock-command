@@ -36,7 +36,7 @@ async function warmVersion(v) {
     await Promise.all(batch.map(async (u) => {
       try {
         const r = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-cache' });
-        if (r && r.status === 200) { const p = (new URL(u, self.location.href)).pathname; await c.put(p, r.clone()); }
+        if (r && r.status === 200) { const abs = new URL(u, self.location.href); await c.put(abs.origin + normPath(abs.pathname), r.clone()); }
       } catch (e) {}
       done++;
       postProgress(done, total, '正在下载资源 ' + done + ' / ' + total);
@@ -119,7 +119,14 @@ self.addEventListener('fetch', e => {
       const r = await fetch(req, { cache: 'no-cache' });
       if (r && r.status === 200 && r.type !== 'error') c.put(key, r.clone());
       return r;
-    } catch (err) { return Response.error(); }
+    } catch (err) {
+      const ks = await caches.keys();
+      for (const k of ks) {
+        if (!k.startsWith(PREFIX)) continue;
+        try { const hit = await (await caches.open(k)).match(key); if (hit) return hit; } catch (_) {}
+      }
+      return Response.error();
+    }
   })());
 });
 
@@ -129,6 +136,10 @@ function postMsg(msg) {
 
 self.addEventListener('message', e => {
   const d = e.data || {};
+  if (d.type === 'GET_VERSION') {
+    getInstalledVersion().then(v => postMsg({ type: 'VERSION', version: v }));
+    return;
+  }
   if (d.type === 'UPDATE') {
     const nv = d.version;
     if (!nv) { postMsg({ type: 'UPDATE_READY' }); return; }

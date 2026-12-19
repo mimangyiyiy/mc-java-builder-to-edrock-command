@@ -94,7 +94,7 @@ pxIco();
 (function(){var _b=false;function _bind(){if(_b)return;_b=true;pxBindUi();}if(window.__oreuiReady)_bind();else window.addEventListener('oreui-ready',_bind,{once:true});})();
 
 
-var _DEV_OK=(function(){try{return /[?&]dev=1\b/.test(location.search)||localStorage.getItem('mc_dev')==='1'}catch(e){return false}})();
+var _DEV_OK=true;
 (function(){
   if(_DEV_OK)return;
   var ALLOW={log:1,cmdLog:1,sensArea:1};

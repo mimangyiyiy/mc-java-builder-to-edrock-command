@@ -75,8 +75,8 @@
 <div id="toast"></div>
 <div class="container">
 <div class="edition-switch oreui-root" data-mc-theme>
-  <mc-button class="ed-btn ed-bedrock" ed="bedrock" size="large" :variant="edition==='bedrock'?'primary':'normal'" icon="mc-cube" @click="__setEdition('bedrock')">基岩版</mc-button>
-  <mc-button class="ed-btn ed-java" ed="java" size="large" :variant="edition==='java'?'primary':'normal'" icon="mc-x-command-block" @click="__setEdition('java')">Java 版</mc-button>
+  <mc-button class="ed-btn ed-bedrock" ed="bedrock" size="small" :variant="edition==='bedrock'?'primary':'normal'" icon="mc-cube" @click="__setEdition('bedrock')">基岩版</mc-button>
+  <mc-button class="ed-btn ed-java" ed="java" size="small" :variant="edition==='java'?'primary':'normal'" icon="mc-x-command-block" @click="__setEdition('java')">Java 版</mc-button>
 </div>
 <div class="java-testing-banner" v-if="edition==='java'"><b>Java 版 · 测试中</b><span>方块与转换逻辑适配中，当前页面为界面空壳，暂不产出指令。</span></div>
 <div class="header">
@@ -210,7 +210,7 @@
           <div class="sf-brand"><b>我的世界基岩版建筑转换器</b><span>把 .schematic / .litematic 建筑文件一键转换成 Minecraft 可执行指令，并支持本地 3D 预览。免安装、浏览器直接运行。</span></div>
           <div class="sf-col"><div class="sf-h">作者</div><a href="https://space.bilibili.com/3546638146603426" target="_blank" rel="noopener">小逸罒不迷茫 · B站主页</a></div>
           <div class="sf-col"><div class="sf-h">界面 UI</div><span>基于 <a href="https://github.com/ShenYuanOR/mcui-oreui" target="_blank" rel="noopener">mcui-oreui</a>（作者 ShenYuanOL，MIT 许可）</span><span>设计语言源自 <a href="https://github.com/Spectrollay-OreUI/OreUI" target="_blank" rel="noopener">OreUI</a>（Spectrollay，MIT）。非官方作品，与 Mojang 无关。</span></div>
-          <div class="sf-col"><div class="sf-h">开源</div><a href="https://api-yiyizhuyehahaha.zh.kg/README.md" target="_blank" rel="noopener">项目说明 README</a><a href="https://api-yiyizhuyehahaha.zh.kg/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></div>
+          <div class="sf-col"><div class="sf-h">开源</div><a href="https://github.com/mimangyiyiy/mc-java-builder-to-edrock-command#readme" target="_blank" rel="noopener">项目说明 README</a><a href="https://github.com/mimangyiyiy/mc-java-builder-to-edrock-command/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></div>
         </div>
         <div class="sf-bottom"><span>本站为第三方非官方工具，Minecraft 是 Mojang Studios 的商标。</span><span id="verTag">v5.0</span></div>
       </div>

@@ -23,7 +23,7 @@ function errorPage(title, desc, status) {
   <div class="ico">!</div>
   <div class="t">${title}</div>
   <div class="d">${desc}</div>
-  <a class="btn" href="https://api-yiyizhuyehahaha.zh.kg/">返回主页</a>
+  <a class="btn" href="/">返回主页</a>
 </div><div class="footer">小逸罒不迷茫</div></body></html>`;
   return new Response(html, {
     status,
