@@ -441,3 +441,10 @@ body,.wm-footer,.header h1,.header .sub,.header .badge,.hm,#status,.card,.drop-z
 .java-testing-banner{display:flex;align-items:center;gap:var(--ds-space-3);flex-wrap:wrap;background:var(--ds-surface-raised);border:2px solid var(--ds-warning);box-shadow:inset 0 0 0 1px var(--ds-border-inner),var(--ds-drop-soft);padding:10px 14px;margin-bottom:var(--ds-space-3);font-family:var(--ds-font-ui)}
 .java-testing-banner b{color:var(--ds-warning);font-size:var(--ds-fs-lg)}
 .java-testing-banner span{color:var(--ds-text-dim);font-size:var(--ds-fs-sm)}
+html[data-edition="java"] .wm,html[data-edition="java"] #loadingOverlay,html[data-edition="java"] #toast,html[data-edition="java"] .help-fab,html[data-edition="java"] .wm-footer,html[data-edition="java"] body>.oreui-root,html[data-edition="java"] .container>*:not(.edition-switch):not(.java-testing-banner){display:none!important}
+html[data-edition="java"] body{background:none}
+html[data-edition="java"] .container{background:none;border:0;box-shadow:none;max-width:none;margin:0;padding:0;min-height:100vh}
+html[data-edition="java"] .edition-switch{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;margin:0}
+html[data-edition="java"] .java-testing-banner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:none;border:0;box-shadow:none;padding:24px;margin:0;text-align:center;z-index:10}
+html[data-edition="java"] .java-testing-banner b{font-size:var(--ds-fs-xxl);color:var(--ds-warning)}
+html[data-edition="java"] .java-testing-banner span{font-size:var(--ds-fs-lg);color:var(--ds-text-dim)}
