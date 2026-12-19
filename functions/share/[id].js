@@ -64,7 +64,7 @@ export async function onRequestGet(context) {
     "style-src 'unsafe-inline' data:",
     "img-src data: blob:",
     "font-src data: blob:",
-    "connect-src data: blob:",
+    "connect-src data: blob: https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com",
     "worker-src blob:",
     "object-src 'none'",
     "base-uri 'none'",
