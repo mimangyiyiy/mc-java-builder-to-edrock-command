@@ -5,7 +5,28 @@
   var pendingVersion = null;
   var detected = null;
 
+  var state = {
+    open: false, latest: '', logs: [], pct: 0, downloading: false, ready: false, msg: ''
+  };
+
+  var uiMode = null;
+  var banner = null;
+  var storeTries = 0;
+  var STORE_MAX_TRIES = 12;
+
   function store() { return window.__update || null; }
+
+  function syncVue() {
+    var s = store();
+    if (!s) return;
+    for (var k in state) { try { s[k] = state[k]; } catch (e) {} }
+  }
+
+  function setState(patch) {
+    for (var k in patch) state[k] = patch[k];
+    if (uiMode === 'vue') syncVue();
+    else if (uiMode === 'native') renderBanner();
+  }
 
   function cmpVer(a, b) {
     function key(s) {
@@ -20,7 +41,7 @@
         if (x !== y) return x > y ? 1 : -1;
       } else {
         var xs = String(x === undefined ? '' : x), ys = String(y === undefined ? '' : y);
-        if (xs !== ys) return xs > ys ? 1 : -1;
+        if (xs !== ys) return xs > y ? 1 : -1;
       }
     }
     return 0;
@@ -76,76 +97,142 @@
           if (cmpVer(history[i].v, cur) > 0) logs.push(history[i]);
         }
         logs.sort(function (a, b) { return cmpVer(b.v, a.v); });
-        showUpdateDialog(j.v, logs);
+        showUpdate(j.v, logs);
       })
       .catch(function (e) { console.warn('更新检测失败', e); });
   }
 
-  function showUpdateDialog(v, logs) {
-    var s = store();
-    if (!s) { setTimeout(function () { showUpdateDialog(v, logs); }, 300); return; }
+  function showUpdate(v, logs) {
     pendingVersion = v;
-    s.latest = v;
-    s.logs = logs || [];
-    s.pct = 0;
-    s.downloading = false;
-    s.ready = false;
-    s.msg = '';
-    s.open = true;
+    setState({ latest: v, logs: logs || [], pct: 0, downloading: false, ready: false, msg: '', open: true });
+    var s = store();
+    if (s) {
+      uiMode = 'vue';
+      syncVue();
+    } else {
+      uiMode = 'native';
+      showNativeBanner();
+    }
+  }
+
+  function showUpdateDialog(v, logs) { showUpdate(v, logs); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function bannerHTML() {
+    var lead = '<div style="font-size:13px;line-height:1.6;color:#e8e8ec">检测到新版本 <b style="color:#fff">v' + esc(state.latest) + '</b>，是否更新？更新期间页面可继续使用。</div>';
+    var logsHtml = '';
+    if (state.logs && state.logs.length) {
+      var parts = [];
+      for (var i = 0; i < state.logs.length; i++) {
+        var it = state.logs[i];
+        var changes = (it.changes || []).map(function (c) { return '<li style="margin:2px 0">' + esc(c) + '</li>'; }).join('');
+        parts.push('<div style="margin-top:6px"><div style="font-size:12px;font-weight:700;color:#7ec850">v' + esc(it.v) + (it.date ? ' <span style="color:#9a9aa2;font-weight:400">' + esc(it.date) + '</span>' : '') + '</div><ul style="margin:3px 0 0 16px;padding:0;font-size:12px;color:#c4c4cc">' + changes + '</ul></div>');
+      }
+      logsHtml = '<div style="margin-top:8px;padding:8px 10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:4px;max-height:180px;overflow:auto"><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">更新日志（跨版本）</div>' + parts.join('') + '</div>';
+    }
+    var progHtml = '';
+    if (state.downloading || state.ready) {
+      var pct = state.ready ? 100 : (state.pct || 0);
+      progHtml = '<div style="margin-top:10px"><div style="height:14px;background:#1a1a1a;border:2px solid #000;border-radius:2px;box-shadow:inset 0 2px 3px rgba(0,0,0,.8);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:linear-gradient(#5ecb6a,#2f8f3c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:width .2s"></div></div><div style="font-size:11px;color:#9a9aa2;margin-top:3px">' + esc(state.msg || ('下载进度 ' + pct + '%')) + '</div></div>';
+    }
+    var btns = '';
+    if (state.ready) {
+      btns = '<button data-mc-act="restart" style="' + BTN + 'background:linear-gradient(#3a7d44,#2d6135)">立即重启</button>';
+    } else {
+      btns = '<button data-mc-act="start" ' + (state.downloading ? 'disabled' : '') + ' style="' + BTN + 'background:linear-gradient(#3a7d44,#2d6135)' + (state.downloading ? ';opacity:.6;cursor:default' : '') + '">' + (state.downloading ? '下载中…' : '立即更新') + '</button>';
+    }
+    btns += '<button data-mc-act="later" style="' + BTN + 'background:linear-gradient(#4a4b52,#35363c)">稍后</button>';
+    return '<div style="font-size:15px;font-weight:900;color:#fff;letter-spacing:1px;margin-bottom:6px">发现新版本</div>' + lead + logsHtml + progHtml + '<div style="display:flex;gap:8px;margin-top:10px">' + btns + '</div>';
+  }
+
+  var BTN = 'font-family:inherit;font-size:13px;font-weight:700;color:#fff;border:2px solid #000;border-radius:4px;padding:7px 16px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #000;transition:.1s';
+
+  function renderBanner() {
+    if (!banner) return;
+    banner.innerHTML = bannerHTML();
+    var bs = banner.querySelectorAll('[data-mc-act]');
+    for (var i = 0; i < bs.length; i++) {
+      (function (b) {
+        b.onclick = function () {
+          var a = b.getAttribute('data-mc-act');
+          if (a === 'start') startUpdate();
+          else if (a === 'restart') restartNow();
+          else if (a === 'later') updateLater();
+        };
+      })(bs[i]);
+    }
+  }
+
+  function showNativeBanner() {
+    if (banner) return;
+    banner = document.createElement('div');
+    banner.id = '__mcUpdateBanner';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;box-sizing:border-box;padding:12px 16px;max-height:70vh;overflow:auto;background:rgba(28,29,36,.98);border-bottom:3px solid #000;box-shadow:0 4px 18px rgba(0,0,0,.6);font-family:"Microsoft YaHei","Segoe UI",sans-serif';
+    banner.innerHTML = bannerHTML();
+    var bs = banner.querySelectorAll('[data-mc-act]');
+    for (var i = 0; i < bs.length; i++) {
+      (function (b) {
+        b.onclick = function () {
+          var a = b.getAttribute('data-mc-act');
+          if (a === 'start') startUpdate();
+          else if (a === 'restart') restartNow();
+          else if (a === 'later') updateLater();
+        };
+      })(bs[i]);
+    }
+    (document.body || document.documentElement).appendChild(banner);
   }
 
   function setProgress(done, total, msg) {
-    var s = store();
-    if (!s) return;
     if (total && total > 0) {
       var pct = Math.max(0, Math.min(100, Math.round((done / total) * 100)));
-      s.pct = pct;
-      s.msg = msg || ('正在下载资源 ' + done + ' / ' + total);
+      setState({ pct: pct, msg: msg || ('正在下载资源 ' + done + ' / ' + total) });
     } else {
-      s.msg = msg || '正在准备下载…';
+      setState({ msg: msg || '正在准备下载…' });
     }
   }
 
   function onResourcesReady() {
-    var s = store();
-    if (!s) return;
-    s.pct = 100;
-    s.downloading = false;
-    s.ready = true;
-    s.msg = '下载完成，可以安装更新';
+    setState({ pct: 100, downloading: false, ready: true, msg: '下载完成，可以安装更新' });
   }
 
-  window.__startUpdate = function () {
-    var s = store();
-    if (!s || !pendingVersion) return;
+  function startUpdate() {
+    if (!pendingVersion) return;
     updating = true;
-    s.downloading = true;
-    s.ready = false;
-    s.pct = 0;
-    s.msg = '正在准备下载…';
+    setState({ downloading: true, ready: false, pct: 0, msg: '正在准备下载…' });
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'UPDATE', version: pendingVersion });
     } else {
       onResourcesReady();
     }
-  };
+  }
 
-  window.__restartNow = function () {
-    var s = store();
-    if (s) s.open = false;
+  function restartNow() {
+    if (banner) { banner.parentNode && banner.parentNode.removeChild(banner); banner = null; }
     if (navigator.serviceWorker && navigator.serviceWorker.controller && pendingVersion) {
       navigator.serviceWorker.controller.postMessage({ type: 'ACTIVATE', version: pendingVersion });
     } else {
       try { if (pendingVersion) localStorage.setItem('app_version', pendingVersion); } catch (err) {}
       location.reload(true);
     }
-  };
+  }
 
-  window.__updateLater = function () {
+  function updateLater() {
+    updating = false;
+    if (banner) { banner.parentNode && banner.parentNode.removeChild(banner); banner = null; }
+    setState({ open: false });
     var s = store();
     if (s) s.open = false;
-    updating = false;
-  };
+  }
+
+  window.__startUpdate = startUpdate;
+  window.__restartNow = restartNow;
+  window.__updateLater = updateLater;
 
   checkUpdate();
   window.__checkAppUpdate = checkUpdate;
