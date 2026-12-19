@@ -65,8 +65,15 @@ python -m http.server 8300 --bind 0.0.0.0
    ```
 2. 登录 Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git，选中该仓库。
 3. 构建配置留空（纯静态，构建输出目录为 `.`）。
-4. Settings → Custom domains → 添加 `api-yiyizhuyehahaha.zh.kg`，按提示到域名 DNS 处添加 CNAME 记录指向 `<项目>.pages.dev`。
-5. 以后每次 `git push`，Cloudflare 自动重新部署。
+4. **绑定 KV namespace**（访问统计与在线分享依赖它）：进入本项目 → Settings → Functions → KV namespace bindings → Add binding：
+   - Variable name 填 `PREVIEWS`（必须与 `functions/` 代码里的名字一致）
+   - KV namespace 选你事先创建好的那个（Cloudflare Dashboard → Workers & Pages → KV → Create namespace）
+   - 绑定后**重新部署**一次（Deployments → 最新一次 → Retry），函数才能读到绑定。
+   - KV 的 ID 只保存在 Cloudflare 后台，仓库里的 `wrangler.toml` 不含任何 ID——本地用 `wrangler pages dev` 调试时，可用 `--kv PREVIEWS` 参数临时指定，同样无需写死 ID。
+5. Settings → Custom domains → 添加 `api-yiyizhuyehahaha.zh.kg`，按提示到域名 DNS 处添加 CNAME 记录指向 `<项目>.pages.dev`。
+6. 以后每次 `git push`，Cloudflare 自动重新部署。
+
+> 安全说明：`PREVIEWS` 这个 KV 里只存放 10 分钟过期的分享页与访问计数，不含任何用户隐私。即使有人知道 namespace 的 ID，也无法在拿到你 Cloudflare 账号凭证前读写它——真正需要保密的是 Cloudflare API Token，而不是 KV ID。本项目已把 ID 从仓库与 Git 历史中移除，绑定改在后台完成。
 
 ### 方案 B：纯 GitHub Pages（静态，无后端 API）
 

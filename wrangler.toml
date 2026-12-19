@@ -2,7 +2,3 @@ name = "jianzhuzhuanhuanqi"
 pages_build_output_dir = "."
 
 compatibility_date = "2025-04-01"
-
-[[kv_namespaces]]
-binding = "PREVIEWS"
-id = ""
