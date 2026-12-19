@@ -49,23 +49,43 @@ python -m http.server 8300 --bind 0.0.0.0
 └── sitemap.xml         站点地图
 ```
 
-## 部署与 SEO
+## 部署到 GitHub + 自定义域名
 
-部署到正式域名后，需要把项目里的 `**__SITE_ORIGIN__**` 占位符替换为你的站点根地址（不带结尾斜杠），涉及以下位置：
+站点已配置正式域名 `https://api-yiyizhuyehahaha.zh.kg`（`CNAME` 文件、`index.html` 的 canonical/OG/Twitter/JSON-LD、`robots.txt`、`sitemap.xml` 均已写入）。仓库根目录的 `.nojekyll` 用于关闭 Jekyll 处理，保证 `lib/`、`pyodide/` 等下划线目录正常发布。
 
-- `index.html`：`<link rel="canonical">`、`og:url`、`og:image`、`twitter:image`、JSON-LD 中的 `url`
-- `robots.txt`：`Sitemap:` 一行
-- `sitemap.xml`：`<loc>` 一行
+### 方案 A（推荐）：GitHub 存源码 + Cloudflare Pages 托管
 
-例如你的域名是 `https://mc.example.com`，则替换为 `https://mc.example.com`。
+本项目自带 Cloudflare Pages 的后端函数（`functions/` 提供 `/api/visit` 访问统计、`/api/share` 在线分享），GitHub Pages 纯静态托管无法运行这些函数。若想保留全部功能：
 
-替换后建议提交站点地图到主流搜索引擎以加快收录：
+1. GitHub 新建仓库（建议公开），本地执行：
+   ```bash
+   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. 登录 Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git，选中该仓库。
+3. 构建配置留空（纯静态，构建输出目录为 `.`）。
+4. Settings → Custom domains → 添加 `api-yiyizhuyehahaha.zh.kg`，按提示到域名 DNS 处添加 CNAME 记录指向 `<项目>.pages.dev`。
+5. 以后每次 `git push`，Cloudflare 自动重新部署。
+
+### 方案 B：纯 GitHub Pages（静态，无后端 API）
+
+1. 按方案 A 第 1 步把源码推送到 GitHub。
+2. 仓库 Settings → Pages → Build and deployment：Source 选 `Deploy from a branch`，Branch 选 `main` / `/ (root)`，保存。
+3. 同页 Custom domain 填入 `api-yiyizhuyehahaha.zh.kg` 保存（仓库内 `CNAME` 文件已存在，内容需与此处一致）。
+4. 到域名 DNS 管理处添加解析：
+   - 根域/子域用 `CNAME` 记录指向 `<你的用户名>.github.io`；若该域名是根域且不支持 CNAME，用 4 条 `A` 记录指向 `185.199.108.153` / `109.153` / `110.153` / `111.153`。
+5. 勾选 `Enforce HTTPS`。
+
+> 注意：方案 B 下 `/api/visit` 访问计数、`/api/share` 在线分享不可用（前端已做降级：访问数徽章自动隐藏，分享会提示需要后端）。建筑转指令、3D 预览等核心功能完全不受影响。
+
+### SEO 收录
+
+部署后提交站点地图以加快收录：
 
 - 必应：<https://www.bing.com/webmasters>（提交 sitemap.xml）
 - 谷歌：<https://search.google.com/search-console>（提交 sitemap.xml）
 - 百度：<https://ziyuan.baidu.com>（普通收录 / sitemap）
-
-后端说明：`/api/visit` 访问计数接口需要 Cloudflare Workers（项目含 `wrangler.toml` 配置）；纯静态部署时该接口不可用，不影响核心功能。
 
 ## 技术栈
 
