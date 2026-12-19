@@ -1,0 +1,387 @@
+{
+  "name": "mcui-oreui",
+  "version": "2.0.0",
+  "description": "Minecraft 基岩版 Ore UI 设计语言的 Vue 3 组件库（第三方复刻，移植自 Spectrollay-OreUI）",
+  "keywords": [
+    "minecraft",
+    "ore-ui",
+    "oreui",
+    "bedrock",
+    "vue",
+    "vue3",
+    "vue-component",
+    "component-library",
+    "ui",
+    "ui-kit",
+    "pixel",
+    "minecraft-ui"
+  ],
+  "license": "MIT",
+  "author": "ShenYuanOL (https://github.com/ShenYuanOL)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShenYuanOR/mcui-oreui.git"
+  },
+  "homepage": "https://shenyuanor.github.io/mcui-oreui/",
+  "bugs": {
+    "url": "https://github.com/ShenYuanOR/mcui-oreui/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "web-types": "./web-types.json",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./styles/base.css": "./styles/base.css",
+    "./styles/tokens.css": "./styles/tokens.css",
+    "./styles/components.css": "./styles/components.css",
+    "./styles/utilities.css": "./styles/utilities.css",
+    "./styles/fonts.css": "./styles/fonts.css",
+    "./components/McAlert": {
+      "types": "./components/McAlert.d.ts",
+      "import": "./components/McAlert.js"
+    },
+    "./components/McApp": {
+      "types": "./components/McApp.d.ts",
+      "import": "./components/McApp.js"
+    },
+    "./components/McAppbar": {
+      "types": "./components/McAppbar.d.ts",
+      "import": "./components/McAppbar.js"
+    },
+    "./components/McAppbarButton": {
+      "types": "./components/McAppbarButton.d.ts",
+      "import": "./components/McAppbarButton.js"
+    },
+    "./components/McAppbarIcon": {
+      "types": "./components/McAppbarIcon.d.ts",
+      "import": "./components/McAppbarIcon.js"
+    },
+    "./components/McAutocomplete": {
+      "types": "./components/McAutocomplete.d.ts",
+      "import": "./components/McAutocomplete.js"
+    },
+    "./components/McAvatar": {
+      "types": "./components/McAvatar.d.ts",
+      "import": "./components/McAvatar.js"
+    },
+    "./components/McBadge": {
+      "types": "./components/McBadge.d.ts",
+      "import": "./components/McBadge.js"
+    },
+    "./components/McBreadcrumbs": {
+      "types": "./components/McBreadcrumbs.d.ts",
+      "import": "./components/McBreadcrumbs.js"
+    },
+    "./components/McButton": {
+      "types": "./components/McButton.d.ts",
+      "import": "./components/McButton.js"
+    },
+    "./components/McButtonTabs": {
+      "types": "./components/McButtonTabs.d.ts",
+      "import": "./components/McButtonTabs.js"
+    },
+    "./components/McCard": {
+      "types": "./components/McCard.d.ts",
+      "import": "./components/McCard.js"
+    },
+    "./components/McCardActions": {
+      "types": "./components/McCardActions.d.ts",
+      "import": "./components/McCardActions.js"
+    },
+    "./components/McCardItem": {
+      "types": "./components/McCardItem.d.ts",
+      "import": "./components/McCardItem.js"
+    },
+    "./components/McCardSubtitle": {
+      "types": "./components/McCardSubtitle.d.ts",
+      "import": "./components/McCardSubtitle.js"
+    },
+    "./components/McCardText": {
+      "types": "./components/McCardText.d.ts",
+      "import": "./components/McCardText.js"
+    },
+    "./components/McCardTitle": {
+      "types": "./components/McCardTitle.d.ts",
+      "import": "./components/McCardTitle.js"
+    },
+    "./components/McCheckbox": {
+      "types": "./components/McCheckbox.d.ts",
+      "import": "./components/McCheckbox.js"
+    },
+    "./components/McChip": {
+      "types": "./components/McChip.d.ts",
+      "import": "./components/McChip.js"
+    },
+    "./components/McCol": {
+      "types": "./components/McCol.d.ts",
+      "import": "./components/McCol.js"
+    },
+    "./components/McConfirm": {
+      "types": "./components/McConfirm.d.ts",
+      "import": "./components/McConfirm.js"
+    },
+    "./components/McContainer": {
+      "types": "./components/McContainer.d.ts",
+      "import": "./components/McContainer.js"
+    },
+    "./components/McDataTable": {
+      "types": "./components/McDataTable.d.ts",
+      "import": "./components/McDataTable.js"
+    },
+    "./components/McDefaultsProvider": {
+      "types": "./components/McDefaultsProvider.d.ts",
+      "import": "./components/McDefaultsProvider.js"
+    },
+    "./components/McDialog": {
+      "types": "./components/McDialog.d.ts",
+      "import": "./components/McDialog.js"
+    },
+    "./components/McDivider": {
+      "types": "./components/McDivider.d.ts",
+      "import": "./components/McDivider.js"
+    },
+    "./components/McDrawer": {
+      "types": "./components/McDrawer.d.ts",
+      "import": "./components/McDrawer.js"
+    },
+    "./components/McExpansionPanel": {
+      "types": "./components/McExpansionPanel.d.ts",
+      "import": "./components/McExpansionPanel.js"
+    },
+    "./components/McExpansionPanels": {
+      "types": "./components/McExpansionPanels.d.ts",
+      "import": "./components/McExpansionPanels.js"
+    },
+    "./components/McFileInput": {
+      "types": "./components/McFileInput.d.ts",
+      "import": "./components/McFileInput.js"
+    },
+    "./components/McForm": {
+      "types": "./components/McForm.d.ts",
+      "import": "./components/McForm.js"
+    },
+    "./components/McFormField": {
+      "types": "./components/McFormField.d.ts",
+      "import": "./components/McFormField.js"
+    },
+    "./components/McFormattedText": {
+      "types": "./components/McFormattedText.d.ts",
+      "import": "./components/McFormattedText.js"
+    },
+    "./components/McHeader": {
+      "types": "./components/McHeader.d.ts",
+      "import": "./components/McHeader.js"
+    },
+    "./components/McIcon": {
+      "types": "./components/McIcon.d.ts",
+      "import": "./components/McIcon.js"
+    },
+    "./components/McLayout": {
+      "types": "./components/McLayout.d.ts",
+      "import": "./components/McLayout.js"
+    },
+    "./components/McList": {
+      "types": "./components/McList.d.ts",
+      "import": "./components/McList.js"
+    },
+    "./components/McListItem": {
+      "types": "./components/McListItem.d.ts",
+      "import": "./components/McListItem.js"
+    },
+    "./components/McLoadingMask": {
+      "types": "./components/McLoadingMask.d.ts",
+      "import": "./components/McLoadingMask.js"
+    },
+    "./components/McLocaleProvider": {
+      "types": "./components/McLocaleProvider.d.ts",
+      "import": "./components/McLocaleProvider.js"
+    },
+    "./components/McMain": {
+      "types": "./components/McMain.d.ts",
+      "import": "./components/McMain.js"
+    },
+    "./components/McMenu": {
+      "types": "./components/McMenu.d.ts",
+      "import": "./components/McMenu.js"
+    },
+    "./components/McNumberInput": {
+      "types": "./components/McNumberInput.d.ts",
+      "import": "./components/McNumberInput.js"
+    },
+    "./components/McOverlay": {
+      "types": "./components/McOverlay.d.ts",
+      "import": "./components/McOverlay.js"
+    },
+    "./components/McPagination": {
+      "types": "./components/McPagination.d.ts",
+      "import": "./components/McPagination.js"
+    },
+    "./components/McPanel": {
+      "types": "./components/McPanel.d.ts",
+      "import": "./components/McPanel.js"
+    },
+    "./components/McPopHost": {
+      "types": "./components/McPopHost.d.ts",
+      "import": "./components/McPopHost.js"
+    },
+    "./components/McProgress": {
+      "types": "./components/McProgress.d.ts",
+      "import": "./components/McProgress.js"
+    },
+    "./components/McRadio": {
+      "types": "./components/McRadio.d.ts",
+      "import": "./components/McRadio.js"
+    },
+    "./components/McRadioGroup": {
+      "types": "./components/McRadioGroup.d.ts",
+      "import": "./components/McRadioGroup.js"
+    },
+    "./components/McRow": {
+      "types": "./components/McRow.d.ts",
+      "import": "./components/McRow.js"
+    },
+    "./components/McScrollView": {
+      "types": "./components/McScrollView.d.ts",
+      "import": "./components/McScrollView.js"
+    },
+    "./components/McSelect": {
+      "types": "./components/McSelect.d.ts",
+      "import": "./components/McSelect.js"
+    },
+    "./components/McSkeleton": {
+      "types": "./components/McSkeleton.d.ts",
+      "import": "./components/McSkeleton.js"
+    },
+    "./components/McSkinViewer": {
+      "types": "./components/McSkinViewer.d.ts",
+      "import": "./components/McSkinViewer.js"
+    },
+    "./components/McSlider": {
+      "types": "./components/McSlider.d.ts",
+      "import": "./components/McSlider.js"
+    },
+    "./components/McSnackbar": {
+      "types": "./components/McSnackbar.d.ts",
+      "import": "./components/McSnackbar.js"
+    },
+    "./components/McSpacer": {
+      "types": "./components/McSpacer.d.ts",
+      "import": "./components/McSpacer.js"
+    },
+    "./components/McSpinner": {
+      "types": "./components/McSpinner.d.ts",
+      "import": "./components/McSpinner.js"
+    },
+    "./components/McStepper": {
+      "types": "./components/McStepper.d.ts",
+      "import": "./components/McStepper.js"
+    },
+    "./components/McSwitch": {
+      "types": "./components/McSwitch.d.ts",
+      "import": "./components/McSwitch.js"
+    },
+    "./components/McTable": {
+      "types": "./components/McTable.d.ts",
+      "import": "./components/McTable.js"
+    },
+    "./components/McTabs": {
+      "types": "./components/McTabs.d.ts",
+      "import": "./components/McTabs.js"
+    },
+    "./components/McTcode": {
+      "types": "./components/McTcode.d.ts",
+      "import": "./components/McTcode.js"
+    },
+    "./components/McTextField": {
+      "types": "./components/McTextField.d.ts",
+      "import": "./components/McTextField.js"
+    },
+    "./components/McTextarea": {
+      "types": "./components/McTextarea.d.ts",
+      "import": "./components/McTextarea.js"
+    },
+    "./components/McThemeProvider": {
+      "types": "./components/McThemeProvider.d.ts",
+      "import": "./components/McThemeProvider.js"
+    },
+    "./components/McTooltip": {
+      "types": "./components/McTooltip.d.ts",
+      "import": "./components/McTooltip.js"
+    },
+    "./components/McVirtualScroll": {
+      "types": "./components/McVirtualScroll.d.ts",
+      "import": "./components/McVirtualScroll.js"
+    },
+    "./composables/defaults": {
+      "types": "./composables/defaults.d.ts",
+      "import": "./composables/defaults.js"
+    },
+    "./composables/display": {
+      "types": "./composables/display.d.ts",
+      "import": "./composables/display.js"
+    },
+    "./composables/form": {
+      "types": "./composables/form.d.ts",
+      "import": "./composables/form.js"
+    },
+    "./composables/icons": {
+      "types": "./composables/icons.d.ts",
+      "import": "./composables/icons.js"
+    },
+    "./composables/locale": {
+      "types": "./composables/locale.d.ts",
+      "import": "./composables/locale.js"
+    },
+    "./composables/overlay": {
+      "types": "./composables/overlay.d.ts",
+      "import": "./composables/overlay.js"
+    },
+    "./composables/sounds": {
+      "types": "./composables/sounds.d.ts",
+      "import": "./composables/sounds.js"
+    },
+    "./composables/theme": {
+      "types": "./composables/theme.d.ts",
+      "import": "./composables/theme.js"
+    },
+    "./composables/usePop": {
+      "types": "./composables/usePop.d.ts",
+      "import": "./composables/usePop.js"
+    },
+    "./composables/useSound": {
+      "types": "./composables/useSound.d.ts",
+      "import": "./composables/useSound.js"
+    },
+    "./icons/all": {
+      "types": "./icons/all.d.ts",
+      "import": "./icons/all.js"
+    },
+    "./icons/key": {
+      "types": "./icons/key.d.ts",
+      "import": "./icons/key.js"
+    },
+    "./icons/normal": {
+      "types": "./icons/normal.d.ts",
+      "import": "./icons/normal.js"
+    },
+    "./icons/x": {
+      "types": "./icons/x.d.ts",
+      "import": "./icons/x.js"
+    },
+    "./sounds/default": {
+      "types": "./sounds/default.d.ts",
+      "import": "./sounds/default.js"
+    }
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

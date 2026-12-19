@@ -1,0 +1,43 @@
+/* McPopHost component styles. Generated once from the 2.0 visual baseline; maintain here. */
+.mc-pop-host {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  left: 50%;
+  pointer-events: none;
+  position: fixed;
+  top: 24px;
+  transform: translateX(-50%);
+  z-index: 5000;
+}
+.mc-pop-host__item {
+  background: var(--mc-surface, #313233);
+  border: 2px solid var(--mc-border, #1e1e1f);
+  box-shadow:
+    inset 2px 2px rgba(255, 255, 255, 0.2),
+    inset -2px -2px rgba(255, 255, 255, 0.12),
+    3px 3px rgba(0, 0, 0, 0.3);
+  color: var(--mc-on-primary, #fff);
+  opacity: 0;
+  padding: 10px 14px;
+  transform: translateY(-8px);
+  transition:
+    opacity var(--mc-motion-normal, 160ms) linear,
+    transform var(--mc-motion-normal, 160ms) steps(4, end);
+}
+.mc-pop-host__item--show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.mc-pop-host__item--success {
+  background: var(--mc-success, #3c8527);
+}
+.mc-pop-host__item--error {
+  background: var(--mc-error, #c33636);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-pop-host__item {
+    transition: none;
+  }
+}

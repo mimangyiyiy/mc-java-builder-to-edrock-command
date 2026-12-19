@@ -1,0 +1,15 @@
+# Cloudflare Pages 响应头配置（对本仓库静态资源生效；/share/*、/api/* 由 Pages Functions 自行返回响应头）
+# 说明：若启用跨源分享(PV_SHARE_BASE 指向独立部署的 mc-share Worker)，
+# 主站 fetch 该 Worker 域名时需要放行 connect-src，下方已包含 https://*.workers.dev；
+# 若分享部署在其它自定义域名，请把该域名补进 connect-src。
+
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.jsdelivr.net https://unpkg.com https://registry.npmmirror.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN

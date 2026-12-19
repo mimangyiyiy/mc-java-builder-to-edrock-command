@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script>(function(){var e='bedrock';try{e=localStorage.getItem('mc_edition')==='java'?'java':'bedrock'}catch(_){}document.documentElement.setAttribute('data-edition',e);window.__setEdition=function(v){try{localStorage.setItem('mc_edition',v)}catch(_){}location.reload()}})()</script>
+<meta name="keywords" content="我的世界建筑转指令导入,Minecraft建筑转指令,MC建筑转命令方块,我的世界schematic转指令,litematic转指令导入,建筑导入指令生成器,命令方块建筑序列,免费我的世界在线工具,新手建筑导入教程,Minecraft建筑生成器">
+<meta name="description" content="免费在线「我的世界建筑转指令导入」工具：一键把 .schematic / .litematic 建筑文件转换为 Minecraft 游戏内可执行的指令序列，并支持本地 3D 预览。提供双盔甲架与单盔甲架两种模式，自动生成命令方块指令。免安装，浏览器直接运行，附新手三步上手说明。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="小逸罒不迷茫">
+<meta name="theme-color" content="#1e1e1f">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://api-yiyizhuyehahaha.zh.kg/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="我的世界建筑转指令导入">
+<meta property="og:title" content="我的世界建筑转指令导入 - Schematic/Litematic 一键转 MC 指令">
+<meta property="og:description" content="免费在线把 .schematic / .litematic 建筑文件转换为 Minecraft 可执行指令，支持本地 3D 预览，免安装、浏览器直接运行。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://api-yiyizhuyehahaha.zh.kg/index.html">
+<meta property="og:image" content="https://api-yiyizhuyehahaha.zh.kg/icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="我的世界建筑转指令导入 - Schematic/Litematic 一键转 MC 指令">
+<meta name="twitter:description" content="免费在线把 .schematic / .litematic 建筑文件转换为 Minecraft 可执行指令，支持本地 3D 预览。">
+<meta name="twitter:image" content="https://api-yiyizhuyehahaha.zh.kg/icon.png">
+<title>我的世界建筑转指令导入 - Schematic/Litematic 一键转 MC 指令（附 3D 预览）| 免费在线工具</title>
+<link rel="icon" href="icon.png" type="image/png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"我的世界建筑转指令导入","url":"https://api-yiyizhuyehahaha.zh.kg/index.html","description":"把 .schematic / .litematic 建筑文件转换为 Minecraft 可执行指令，并支持本地 3D 预览的免费在线工具。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web browser","browserRequirements":"需要支持 WebAssembly 的现代浏览器","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"author":{"@type":"Person","name":"小逸罒不迷茫","url":"https://space.bilibili.com/3546638146603426"},"inLanguage":"zh-CN"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"这个工具是做什么的？","acceptedAnswer":{"@type":"Answer","text":"把我的世界（Minecraft）的 .schematic / .litematic 建筑文件，转换成游戏内可执行的命令方块指令序列，并可在本机浏览器里 3D 预览建筑。"}},
+{"@type":"Question","name":"需要安装软件吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。全部在浏览器里运行，首次打开会自动缓存内核，之后可离线使用。"}},
+{"@type":"Question","name":"支持哪些建筑格式？","acceptedAnswer":{"@type":"Answer","text":"支持 .schematic 与 .litematic 两种常见格式，提供双盔甲架与单盔甲架两种生成模式。"}}
+]}
+]}
+</script>
+<link rel="stylesheet" href="./lib/vendor/mcui-oreui-2.0/styles/tokens.css?v=2.0.0">
+<link rel="stylesheet" href="./lib/vendor/mcui-oreui-2.0/styles/components.css?v=2.0.0">
+<link rel="stylesheet" href="design-system.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=5.0.01.202609112216">
+<style>
+/* 仅保留组件渲染必需的结构性规则；视觉样式统一由 design-system.css + style.css 提供 */
+.oreui-root{display:inline-block;vertical-align:middle}
+.sens-root{display:block;width:100%}
+.lo-prog,.pp-prog{display:block;width:100%}
+.lo-spin{display:block;text-align:center;margin-bottom:2px}
+.mc-tabs__panel{display:none}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./lib/three.module.js",
+  "three/addons/":"./lib/",
+  "vue":"./lib/vendor/vue.esm-browser.prod.js",
+  "mcui-oreui":"./lib/vendor/mcui-oreui-2.0/index.js",
+  "mcui-oreui/icons/all":"./lib/vendor/mcui-oreui-2.0/icons/all.js"
+}}
+</script>
+</head><body>
+<svg class="wm" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+<defs><pattern id="wp" x="0" y="0" width="170" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+<text x="6" y="32" font-size="20" fill="#888" font-family="sans-serif">小逸罒不迷茫</text>
+<text x="6" y="70" font-size="20" fill="#888" font-family="sans-serif">小逸罒不迷茫</text>
+</pattern></defs>
+<rect width="100%" height="100%" fill="url(#wp)"/>
+</svg>
+<div id="loadingOverlay">
+<div class="lo-box">
+<span class="oreui-root lo-spin" data-mc-theme><mc-icon name="mc-structure" :size="56"></mc-icon></span>
+<div class="lo-title">我的世界建筑转指令导入</div>
+<div class="lo-sub">Schematic / Litematic → Minecraft 指令 · v5.0</div>
+<span class="oreui-root lo-prog lo-hero" data-mc-theme><mc-progress :value="ui.loadPct" :label="ui.loadMsg" variant="success"></mc-progress></span>
+<div class="lo-list" id="loList"></div>
+<div id="loMsg" style="display:none">准备中...</div>
+<span id="loPct" style="display:none">0</span>
+<div id="loFill" style="width:0%"></div>
+</div>
+</div>
+<div id="toast"></div>
+<div class="container">
+<div class="edition-switch oreui-root" data-mc-theme>
+  <mc-button class="ed-btn ed-bedrock" ed="bedrock" size="large" :variant="edition==='bedrock'?'primary':'normal'" icon="mc-cube" @click="__setEdition('bedrock')">基岩版</mc-button>
+  <mc-button class="ed-btn ed-java" ed="java" size="large" :variant="edition==='java'?'primary':'normal'" icon="mc-x-command-block" @click="__setEdition('java')">Java 版</mc-button>
+</div>
+<div class="java-testing-banner" v-if="edition==='java'"><b>Java 版 · 测试中</b><span>方块与转换逻辑适配中，当前页面为界面空壳，暂不产出指令。</span></div>
+<div class="header">
+<h1><span class="logo-frame"><img src="icon.png" alt=""></span> <span>我的世界建筑转指令导入</span> <span class="hm">小逸罒不迷茫</span></h1>
+<span id="visitBadge" class="visit-badge" style="display:none">访问人数 <b id="visitCount">0</b></span>
+</div>
+<div id="status">正在加载 Pyodide...</div>
+<div id="parseProgress">
+<span class="oreui-root pp-prog"><mc-progress :value="ui.parsePct" label="解析进度"></mc-progress></span>
+<div id="ppBar" style="width:0%"></div>
+</div>
+<div class="card">
+<div class="drop-zone" id="dropZone">
+<span class="dz-ic oreui-root" data-mc-theme><mc-icon name="mc-folder-open" :size="40"></mc-icon></span>
+<div><span id="dropText">点击选择 或 拖拽 .schematic / .litematic</span></div>
+<div id="fileInfo"><div class="file-name" id="fileNameDisplay"></div><div class="file-size" id="fileSizeDisplay"></div></div>
+<input type="file" id="fileInput" accept=".schematic,.litematic">
+</div>
+<div class="row" id="paramRow">
+<span class="oreui-root" data-mc-theme><mc-form-field label="计分板"><mc-text-field v-model="form.sbName" placeholder="dr" :max-length="20"></mc-text-field></mc-form-field></span>
+<span class="oreui-root" data-mc-theme><mc-form-field label="速度"><mc-text-field v-model="form.speed" type="number" placeholder="1"></mc-text-field></mc-form-field></span>
+<span class="oreui-root" data-mc-theme><mc-form-field label="模式"><mc-radio-group v-model="form.modeIdx" :options="modeOpts" @change="tni"></mc-radio-group></mc-form-field></span>
+<span id="nameLabel" style="display:none"><span class="oreui-root" data-mc-theme><mc-form-field label="名字"><mc-text-field v-model="form.name" placeholder="a"></mc-text-field></mc-form-field></span></span>
+<span class="oreui-root" data-mc-theme id="hTagGroup"><mc-form-field label="高度盔甲架"><mc-text-field v-model="form.hTag" placeholder="h"></mc-text-field></mc-form-field></span>
+<span class="oreui-root" data-mc-theme id="bTagGroup"><mc-form-field label="扫描盔甲架"><mc-text-field v-model="form.bTag" placeholder="b"></mc-text-field></mc-form-field></span>
+<span class="oreui-root" data-mc-theme><mc-form-field label="指令上限"><mc-text-field v-model="form.maxChars" type="number" placeholder="10000"></mc-text-field></mc-form-field></span>
+<span id="tiltGroup" style="display:none"><span class="oreui-root" data-mc-theme><mc-switch v-model="form.tilted" label="倾斜建筑"></mc-switch></span></span>
+</div>
+<div class="row">
+<span class="oreui-root" data-mc-theme><mc-tooltip content="将 .schematic/.litematic 转换为指令"><mc-button id="convertBtn" size="extra_small" variant="primary" icon="mc-structure" :disabled="ui.btn.convertBtn">转换</mc-button></mc-tooltip></span>
+<span class="oreui-root" data-mc-theme><mc-tooltip content="切换到预览标签页"><mc-button id="goPvBtn" size="extra_small" variant="normal" icon="mc-cube" :disabled="ui.btn.goPvBtn">预览</mc-button></mc-tooltip></span>
+<span class="oreui-root" data-mc-theme><mc-tooltip content="清空已选文件"><mc-button id="clearBtn" size="extra_small" variant="error" icon="mc-clear">清空</mc-button></mc-tooltip></span>
+<span id="infoText"></span>
+</div>
+<div id="dlArea"><span class="oreui-root" data-mc-theme><mc-button id="dlLink" size="extra_small" variant="primary">下载指令文件</mc-button></span></div>
+</div>
+<div class="tabs">
+<span class="oreui-root mc-tabs-root" data-mc-theme><mc-tabs v-model="form.tab" :items="tabs" @change="sw"></mc-tabs></span>
+<a class="bili mc-button mc-button--extra_small mc-button--plain" href="https://space.bilibili.com/3546638146603426" target="_blank">B站</a>
+</div>
+<div class="tab-content active" id="logContent"><div class="box box-sm" id="log"></div></div>
+<div class="tab-content" id="cmdContent">
+<div class="box-header"><span>共 <span id="cmdCount">0</span> 条指令</span><span class="oreui-root" data-mc-theme><mc-tooltip content="复制全部指令"><mc-button id="copyBtn" size="extra_small" variant="normal" icon="mc-clipboard">复制</mc-button></mc-tooltip></span></div>
+<div class="box box-lg" id="cmdLog">等待转换...</div>
+</div>
+<div class="tab-content" id="sensContent">
+<div class="card">
+<div class="sens-hint">你的词表: 每行一词, !开头=白名单豁免, #开头=注释(保存在浏览器)</div>
+<div class="row">
+<span class="oreui-root" data-mc-theme><mc-tooltip content="保存到浏览器"><mc-button id="saveBtn" size="extra_small" variant="primary" icon="mc-save">保存</mc-button></mc-tooltip></span>
+<span class="oreui-root" data-mc-theme><mc-tooltip content="从浏览器读取"><mc-button id="loadBtn" size="extra_small" variant="normal" icon="mc-reload">刷新</mc-button></mc-tooltip></span>
+<span class="oreui-root" data-mc-theme><mc-tooltip content="查看/编辑内置敏感词（需先确认免责声明）"><mc-button id="viewBuiltinBtn" size="extra_small" variant="normal">内置敏感词</mc-button></mc-tooltip></span>
+<span id="rmMsg"></span>
+</div>
+<span class="oreui-root sens-root" data-mc-theme><textarea class="sens-textarea" v-model="form.sens" rows="10" spellcheck="false" placeholder="输入自定义敏感词，每行一个..."></textarea></span>
+</div>
+</div>
+<div class="tab-content" id="pvContent">
+<div class="card">
+<div class="pv-head">
+<span class="oreui-root" data-mc-theme><mc-button id="previewBtn" size="extra_small" variant="normal" :icon="ui.previewIcon" :disabled="ui.btn.previewBtn">生成预览</mc-button></span>
+<span class="oreui-root" data-mc-theme><mc-button id="localBtn" size="extra_small" variant="normal">在当前页面预览</mc-button></span>
+</div>
+<div id="pvStatus"></div>
+</div>
+</div>
+</div>
+</div>
+
+<span class="oreui-root" data-mc-theme><mc-confirm v-model="dlg.open" :title="dlg.title" :confirm-text="dlg.confirmText" :cancel-text="dlg.cancelText" :danger="dlg.danger" :show-close="dlg.showClose" :stack-actions="dlg.stack" @confirm="onDlgConfirm" @cancel="onDlgCancel">{{ dlg.text }}</mc-confirm></span>
+
+<span class="oreui-root" data-mc-theme>
+  <mc-dialog v-model="modal.open" :title="modal.title" :close-on-overlay="false">
+    <div class="done-body">{{ modal.text }}</div>
+    <template #actions><div class="done-foot"><mc-button @click="modal.open=false">确定</mc-button></div></template>
+  </mc-dialog>
+</span>
+
+<span class="oreui-root" data-mc-theme>
+  <mc-dialog v-model="restartModal.open" :title="restartModal.title" :close-on-overlay="false">
+    <div class="done-body">{{ restartModal.text }}</div>
+    <template #actions><div class="done-foot">
+      <mc-button variant="normal" @click="onRestartCancel">取消</mc-button>
+      <mc-button variant="primary" @click="onRestartNow">重启</mc-button>
+    </div></template>
+  </mc-dialog>
+</span>
+
+<span class="oreui-root" data-mc-theme>
+  <mc-dialog v-model="builtin.open" title="内置敏感词" :close-on-overlay="false">
+    <div class="builtin-body">
+      <div class="modal-sub">可编辑词（下方文本框）立即生效；系统保护规则（数字/日期/IP/网址正则）自动启用，单独展示以免混淆，一般无需修改。</div>
+      <div class="modal-label">可编辑敏感词（每行一个，可增删；保存后立即生效）：</div>
+      <textarea id="builtinArea" class="sens-textarea" spellcheck="false" v-model="builtin.text"></textarea>
+      <details class="builtin-details">
+        <summary>系统保护规则（自动启用，一般无需修改）</summary>
+        <textarea id="builtinRegex" class="builtin-regex" readonly spellcheck="false" v-model="builtin.regex"></textarea>
+      </details>
+    </div>
+    <template #actions>
+      <div class="modal-actions">
+        <span id="builtinMsg" class="rm-msg">{{ builtin.msg }}</span>
+        <mc-button id="builtinClose" size="extra_small" variant="normal" @click="builtin.open=false">关闭</mc-button>
+        <mc-button id="builtinSave" size="extra_small" variant="primary">保存</mc-button>
+      </div>
+    </template>
+  </mc-dialog>
+</span>
+<span class="oreui-root" data-mc-theme style="display:none"><mc-pop-host /></span>
+<script src="./pyodide/v0.25.1/pyodide.js"></script>
+<script src="./mount.js?v=5.0.01.202609120031"></script>
+<script src="./app.js?v=5.0.01.202609111446"></script>
+<div id="helpFab" class="help-fab"><span class="oreui-root" data-mc-theme><mc-button id="helpBtn" size="small" variant="normal" icon="mc-information" @click="help.open=true">说明</mc-button></span></div>
+<span class="oreui-root" data-mc-theme>
+  <mc-dialog v-model="help.open" title="说明" :close-on-overlay="true">
+    <div class="help-body">
+      <mc-tabs v-model="help.tab" :items="helpTabs"></mc-tabs>
+      <div v-show="help.tab==='intro'" class="help-panel">
+        <div class="intro-h">新手上手 · 三步把建筑变成指令</div>
+        <ol class="intro-steps">
+          <li><b>选择文件</b>：点击下方虚线框，或在文件管理器里把 <code>.schematic</code> / <code>.litematic</code> 文件拖进来。</li>
+          <li><b>设置参数</b>：按需填写计分板、速度、盔甲架标签等；新手直接保持默认值即可。</li>
+          <li><b>转换取用</b>：点「转换」，切换到「指令」页复制或下载；点「预览」可在本地查看 3D 建筑。</li>
+        </ol>
+        <div class="intro-note">首次打开需下载 Python 内核（约 10MB），进度条走完即就绪，之后浏览器会缓存，无需重复下载。</div>
+      </div>
+      <div v-show="help.tab==='about'" class="help-panel">
+        <div class="sf-inner">
+          <div class="sf-brand"><b>我的世界建筑转指令导入</b><span>把 .schematic / .litematic 建筑文件一键转换成 Minecraft 可执行指令，并支持本地 3D 预览。免安装、浏览器直接运行。</span></div>
+          <div class="sf-col"><div class="sf-h">作者</div><a href="https://space.bilibili.com/3546638146603426" target="_blank" rel="noopener">小逸罒不迷茫 · B站主页</a></div>
+          <div class="sf-col"><div class="sf-h">界面 UI</div><span>基于 <a href="https://github.com/ShenYuanOR/mcui-oreui" target="_blank" rel="noopener">mcui-oreui</a>（作者 ShenYuanOL，MIT 许可）</span><span>设计语言源自 <a href="https://github.com/Spectrollay-OreUI/OreUI" target="_blank" rel="noopener">OreUI</a>（Spectrollay，MIT）。非官方作品，与 Mojang 无关。</span></div>
+          <div class="sf-col"><div class="sf-h">开源</div><a href="https://api-yiyizhuyehahaha.zh.kg/README.md" target="_blank" rel="noopener">项目说明 README</a><a href="https://api-yiyizhuyehahaha.zh.kg/LICENSE" target="_blank" rel="noopener">MIT 许可证</a></div>
+        </div>
+        <div class="sf-bottom"><span>本站为第三方非官方工具，Minecraft 是 Mojang Studios 的商标。</span><span id="verTag">v5.0</span></div>
+      </div>
+    </div>
+    <template #actions><div class="done-foot"><mc-button @click="help.open=false">关闭</mc-button></div></template>
+  </mc-dialog>
+</span>
+<div class="wm-footer"><span>小逸罒不迷茫</span> · <span id="verTag2">v5.0</span></div>
+
+<span class="oreui-root" data-mc-theme>
+  <mc-dialog v-model="update.open" title="发现新版本" :close-on-overlay="false">
+    <div class="update-body">
+      <div class="update-lead">检测到新版本 <b>v{{ update.latest }}</b>，是否更新？更新期间页面可继续使用。</div>
+      <div class="update-log-wrap" v-if="update.logs && update.logs.length">
+        <div class="update-log-title">更新日志（跨版本）</div>
+        <div class="update-ver" v-for="item in update.logs" :key="item.v">
+          <div class="update-ver-h">v{{ item.v }} <span v-if="item.date">{{ item.date }}</span></div>
+          <ul class="update-changes"><li v-for="(c, i) in item.changes" :key="i">{{ c }}</li></ul>
+        </div>
+      </div>
+      <div class="update-progress-wrap" v-if="update.downloading || update.ready">
+        <mc-progress :value="update.pct" variant="success" :label="update.msg || '下载进度'"></mc-progress>
+      </div>
+    </div>
+    <template #actions>
+      <div class="done-foot">
+        <mc-button v-if="update.ready" variant="primary" @click="__restartNow">立即重启</mc-button>
+        <mc-button v-else variant="primary" :disabled="update.downloading" @click="__startUpdate">{{ update.downloading ? '下载中…' : '立即更新' }}</mc-button>
+        <mc-button variant="normal" @click="__updateLater">稍后</mc-button>
+      </div>
+    </template>
+  </mc-dialog>
+</span>
+<script src="./pwa.js?v=5.0.16.20261219150000"></script>
+</body></html>

@@ -1,0 +1,97 @@
+/* McDataTable component styles. Generated once from the 2.0 visual baseline; maintain here. */
+.mc-data-table__cell--center {
+  text-align: center !important;
+}
+.mc-data-table__cell--end {
+  text-align: end !important;
+}
+.mc-data-table__select {
+  text-align: center !important;
+  width: 42px;
+}
+.mc-data-table__sort {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 6px;
+  padding: 0;
+}
+.mc-data-table__sort:focus-visible {
+  outline: 2px solid var(--mc-focus, #fff);
+}
+.mc-data-table__row > td {
+  height: 46px;
+}
+.mc-data-table__state-row > td {
+  border-inline-end: 0;
+}
+.mc-data-table__state {
+  color: var(--mc-text-muted, #b1b2b5);
+  text-align: center !important;
+}
+.mc-data-table__state--loading {
+  height: var(--mc-data-table-loading-height, 460px);
+}
+.mc-data-table__state--empty {
+  height: 168px;
+}
+.mc-data-table__state-content {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  min-height: 100%;
+}
+.mc-data-table__state-content strong {
+  color: var(--mc-text, #fff);
+  font: 700 14px/1.25 var(--mc-font-ui, sans-serif);
+}
+.mc-data-table__empty-icon {
+  background: var(--mc-surface-pressed, #242425);
+  border: 2px solid var(--mc-text-muted, #b1b2b5);
+  box-shadow:
+    inset 2px 2px rgba(255, 255, 255, 0.08),
+    2px 2px 0 rgba(0, 0, 0, 0.28);
+  display: block;
+  height: 32px;
+  position: relative;
+  width: 42px;
+}
+.mc-data-table__empty-icon::before,
+.mc-data-table__empty-icon::after {
+  background: var(--mc-text-muted, #b1b2b5);
+  content: '';
+  height: 2px;
+  inset-inline: 8px;
+  position: absolute;
+}
+.mc-data-table__empty-icon::before {
+  top: 9px;
+}
+.mc-data-table__empty-icon::after {
+  top: 17px;
+}
+.mc-data-table__footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+.mc-data-table__page-size {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+.mc-data-table__page-size-control {
+  display: inline-flex;
+  min-width: 88px;
+  position: relative;
+  width: 88px;
+}

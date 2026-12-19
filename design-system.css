@@ -1,0 +1,311 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+:root {
+  
+
+
+
+
+  
+  --ds-gray-10:  #f4f6f9;
+  --ds-gray-20:  #e6e8eb;
+  --ds-gray-30:  #d0d1d4;
+  --ds-gray-40:  #b1b2b5;
+  --ds-gray-50:  #8d8d90;
+  --ds-gray-60:  #58585a;
+  --ds-gray-70:  #48494a;
+  --ds-gray-80:  #313233;
+  --ds-gray-90:  #242425;
+  --ds-gray-100: #1e1e1f;
+  --ds-black:    #000000;
+  --ds-white:    #ffffff;
+
+  --ds-prog-shine: #ffffff4d;
+  --ds-prog-shade: #ffffff1f;
+
+  
+  --ds-green-10:  #a0e081;
+  --ds-green-20:  #86d562;
+  --ds-green-30:  #6cc349;
+  --ds-green-40:  #52a535;
+  --ds-green-50:  #3c8527;
+  --ds-green-60:  #2a641c;
+  --ds-green-70:  #1d4d13;
+  --ds-green-80:  #153a0e;
+
+  
+  --ds-red-10: #f46d6d;
+  --ds-red-20: #ea5e5e;
+  --ds-red-40: #d54242;
+  --ds-red-50: #ca3636;
+  --ds-red-70: #b62525;
+  --ds-red-80: #ad1d1d;
+
+  
+  --ds-blue-10: #8cb3ff;
+  --ds-blue-20: #2e6be5;
+  --ds-blue-30: #1452cc;
+
+  
+  --ds-yellow-10: #ffe866;
+  --ds-yellow-20: #e5c317;
+  --ds-orange-10: #ffb366;
+  --ds-orange-20: #d3791f;
+
+  
+  --ds-white-a08: rgba(255,255,255,.08);
+  --ds-white-a10: rgba(255,255,255,.10);
+  --ds-white-a12: rgba(255,255,255,.12);
+  --ds-white-a20: rgba(255,255,255,.20);
+  --ds-white-a40: rgba(255,255,255,.40);
+  --ds-white-a60: rgba(255,255,255,.60);
+  --ds-white-a80: rgba(255,255,255,.80);
+  --ds-black-a20: rgba(0,0,0,.20);
+  --ds-black-a40: rgba(0,0,0,.40);
+  --ds-black-a60: rgba(0,0,0,.60);
+  --ds-black-a70: rgba(0,0,0,.70);
+
+  
+
+
+
+
+  
+  --ds-bg-app:          #232323;               
+  --ds-bg-app-grid:     rgba(255,255,255,.025);
+  --ds-surface:         var(--ds-gray-80);      
+  --ds-surface-raised:  #3a3a3a;                
+  --ds-surface-overlay: var(--ds-gray-70);      
+  --ds-surface-sunken:  #131313;                
+  --ds-surface-code:    #101418;                
+  --ds-surface-input:   #0a0a0a;                
+  --ds-surface-disabled:#181818;
+
+  
+  --ds-border:          #0c0c0c;                
+  --ds-border-strong:   var(--ds-gray-100);     
+  --ds-border-inner:    #585858;                
+  --ds-border-inner-dim:#4a4a4a;
+  --ds-border-focus:    var(--ds-accent);       
+  --ds-border-subtle:   #2e2e2e;
+
+  
+  --ds-text:            #f0f0f0;                
+  --ds-text-strong:     var(--ds-white);
+  --ds-text-muted:      #c4c4c4;
+  --ds-text-dim:        #9a9a9a;
+  --ds-text-dimmest:    #787878;
+  --ds-text-code:       #cfe9c0;                
+  --ds-text-on-accent:  var(--ds-gray-100);     
+  --ds-text-on-primary: var(--ds-white);
+
+  
+  --ds-accent:          #ffd93b;                
+  --ds-accent-hover:    #ffe066;
+  --ds-accent-press:    #f2b632;
+  --ds-accent-tint:     #3a2c0c;                
+
+  
+  --ds-success:         #7bc043;                
+  --ds-success-bright:  #9be16b;
+  --ds-success-tint:    #2a3a18;
+  --ds-info:            #4a9dff;
+  --ds-info-bright:     #7cc0ff;
+  --ds-warning:         var(--ds-yellow-10);
+  --ds-error:           #cf4a3e;
+  --ds-error-bright:    #ff8383;
+  --ds-error-tint:      #3a1a18;
+
+  
+  --ds-link:            #7cc0ff;
+  --ds-link-bili:       #fb7299;
+
+  
+
+
+
+  
+  --ds-font-ui:      'pxl','px','font','Minecraft Seven','Segoe UI','Microsoft YaHei',sans-serif;
+  --ds-font-title:   'px','font','Minecraft Ten','Arial Black',sans-serif;
+  --ds-font-mono:    Consolas,'Courier New',monospace;
+  --ds-fs-2xs: 10px;
+  --ds-fs-xs:  11px;
+  --ds-fs-sm:  12px;
+  --ds-fs-md:  13px;
+  --ds-fs-lg:  14px;
+  --ds-fs-xl:  18px;
+  --ds-fs-2xl: 24px;
+  --ds-fs-3xl: 30px;
+
+  
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+
+  
+  --ds-radius:      0;
+  --ds-border-w:    2px;
+  --ds-control-h:   28px;      
+  --ds-pixel:       2px;
+
+  
+  --ds-bevel-raised:
+    inset 0 -4px var(--ds-gray-60),
+    inset 3px 3px var(--ds-white-a80),
+    inset -3px -7px var(--ds-white-a60);
+  --ds-bevel-raised-primary:
+    inset 0 -4px var(--ds-green-70),
+    inset 3px 3px var(--ds-white-a20),
+    inset -3px -7px var(--ds-white-a08);
+  --ds-bevel-sunken:
+    inset 0 4px var(--ds-gray-90),
+    inset 2px 0 var(--ds-white-a08),
+    inset -2px -2px var(--ds-white-a08);
+  --ds-bevel-panel:
+    inset 2px 2px var(--ds-white-a12),
+    inset -2px -2px var(--ds-white-a08),
+    4px 4px var(--ds-black-a40);
+  --ds-drop-hard:    0 8px 0 var(--ds-gray-100);   
+  --ds-drop-soft:    0 10px 40px var(--ds-black-a60);
+
+  
+  --ds-motion-fast:  120ms;
+  --ds-motion-normal:220ms;
+  --ds-motion-slow:  340ms;
+  --ds-ease:         cubic-bezier(.2,0,.2,1);
+  --ds-ease-press:   steps(2,end);
+
+  
+  --ds-z-base:    1;
+  --ds-z-pop:     120;
+  --ds-z-modal:   9000;
+  --ds-z-panel:   9996;
+  --ds-z-toast:   10000;
+  --ds-z-loading: 9999;
+
+  
+  --ds-border-focus: var(--ds-accent);
+}
+
+
+
+
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scrollbar-color: var(--ds-gray-60) var(--ds-gray-100); }
+
+body {
+  margin: 0;
+  background-color: var(--ds-bg-app);
+  background-image:
+    linear-gradient(var(--ds-bg-app-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ds-bg-app-grid) 1px, transparent 1px);
+  background-size: 18px 18px, 18px 18px;
+  color: var(--ds-text);
+  font-family: var(--ds-font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 1px;
+}
+
+::selection { background: var(--ds-accent); color: var(--ds-text-on-accent); }
+
+
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track {
+  background: var(--ds-gray-100);
+  border: 2px solid var(--ds-black);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ds-gray-60);
+  border: 2px solid var(--ds-black);
+  min-height: 28px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--ds-gray-50); }
+::-webkit-scrollbar-corner { background: var(--ds-gray-100); }
+
+
+:-webkit-autofill,
+:-webkit-autofill:hover,
+:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ds-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--ds-surface-input) inset;
+  box-shadow: 0 0 0 1000px var(--ds-surface-input) inset;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+
+
+
+[data-mc-theme], .mc-theme, .mc-app {
+  --mc-background: var(--ds-bg-app);
+  --mc-surface: var(--ds-surface);
+  --mc-surface-pressed: var(--ds-surface-sunken);
+  --mc-surface-light: var(--ds-gray-70);
+  --mc-surface-hover: var(--ds-gray-50);
+  --mc-surface-bright: var(--ds-gray-20);
+  --mc-border: var(--ds-border);
+  --mc-border-strong: var(--ds-border-strong);
+  --mc-border-muted: var(--ds-border-inner-dim);
+  --mc-text: var(--ds-text);
+  --mc-text-muted: var(--ds-text-dim);
+  --mc-primary: var(--ds-green-40);
+  --mc-primary-hover: var(--ds-green-30);
+  --mc-primary-active: var(--ds-green-50);
+  --mc-secondary: var(--ds-gray-30);
+  --mc-secondary-hover: var(--ds-gray-20);
+  --mc-secondary-active: var(--ds-gray-40);
+  --mc-on-primary: var(--ds-text-on-primary);
+  --mc-on-secondary: var(--ds-gray-100);
+  --mc-success: var(--ds-success);
+  --mc-error: var(--ds-error);
+  --mc-error-hover: var(--ds-error-bright);
+  --mc-error-active: var(--ds-error);
+  --mc-disabled: var(--ds-surface-disabled);
+  --mc-disabled-text: var(--ds-text-dimmest);
+  --mc-font-body: var(--ds-font-ui);
+  --mc-font-display: var(--ds-font-title);
+  --mc-control-height: var(--ds-control-h);
+  --mc-control-height-sm: 24px;
+  --mc-control-height-xs: 20px;
+  --mc-control-height-lg: 40px;
+  --mc-radius: var(--ds-radius);
+  --mc-border-width: var(--ds-border-w);
+  --mc-ease: var(--ds-ease);
+}
