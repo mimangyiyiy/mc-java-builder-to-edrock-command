@@ -913,7 +913,7 @@ async function genPreviewHtml(bd,W,H,L,fn,expireAt){
 <button id="dlbar" onclick="downloadHtml()">下载预览 HTML</button>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="pvErrOverlay"></div><div id="errBox" role="alertdialog"><div class="pv-err-title">预览加载失败</div><div class="pv-err-body" id="errDesc"></div><div class="pv-err-actions"><button class="pv-btn" onclick="(function(){var e=document.getElementById('errBox'),o=document.getElementById('pvErrOverlay');if(e)e.style.display='none';if(o)o.style.display='none'})()">知道了</button></div></div>
-<div class="ft">NBT标注/文字贴方块引擎与本地一致，纹理已内联，可离线查看(需联网加载渲染库 three.js)。内核基于 <a href="https: 
+<div class="ft">NBT标注/文字贴方块引擎与本地一致，纹理已内联，可离线查看(需联网加载渲染库 three.js)。内核基于 <a href="https://github.com/PrismarineJS/deepslate" target="_blank" rel="noopener">DeepSlate</a> 转换</div>
 <script>
 var __K=${ks};
 if(__K){try{(0,eval)(__K)}catch(e){console.warn('kernel eval err',e)}}
