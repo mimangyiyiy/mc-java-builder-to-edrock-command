@@ -45,6 +45,40 @@ async function readManifest() {
   } catch (e) { return null; }
 }
 
+async function fetchWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function putWithTimeout(cache, key, resp, ms) {
+  let timer = null;
+  const p = cache.put(key, resp);
+  const guard = new Promise(function (_, rej) {
+    timer = setTimeout(function () { rej(new Error('put timeout')); }, ms);
+  });
+  try {
+    await Promise.race([p, guard]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function getPrecacheCursor(v) {
+  try { const c = await metaCache(); const m = await c.match('precache-cursor'); if (m) { const j = await m.json(); return (j && j.v === v) ? (j.i || 0) : 0; } } catch (e) {}
+  return 0;
+}
+async function setPrecacheCursor(v, i) {
+  try { const c = await metaCache(); await c.put('precache-cursor', new Response(JSON.stringify({ v: v, i: i }))); } catch (e) {}
+}
+async function clearPrecacheCursor(v) {
+  try { const c = await metaCache(); await c.put('precache-cursor', new Response(JSON.stringify({ v: v, i: -1 }))); } catch (e) {}
+}
+
 async function precacheVersion(v) {
   const man = await readManifest();
   if (!man) {
@@ -56,12 +90,15 @@ async function precacheVersion(v) {
   const total = man.files.length;
   let done = 0;
   let failed = 0;
-  const CONC = 16;
+  const CONC = 12;
   const RETRY = 2;
-  postProgress(0, total, '准备缓存 ' + total + ' 个文件');
-  for (let i = 0; i < man.files.length; i += CONC) {
+  const TIMEOUT = 15000;
+  let start = await getPrecacheCursor(v);
+  if (start < 0) start = 0;
+  postProgress(done, total, '准备缓存 ' + total + ' 个文件');
+  for (let i = start; i < man.files.length; i += CONC) {
     const batch = man.files.slice(i, i + CONC);
-    await Promise.all(batch.map(async (u) => {
+    await Promise.allSettled(batch.map(async (u) => {
       const abs = new URL(u, self.location.href);
       const key = abs.origin + normPath(abs.pathname);
       try {
@@ -69,11 +106,13 @@ async function precacheVersion(v) {
         if (exist) { done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total); return; }
         const h = hashes[u];
         const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
+        const big = /\.(wasm|zip|ttf|otf|woff2?|json)$/i.test(u);
+        const limit = big ? 60000 : TIMEOUT;
         let okFetch = false;
         for (let a = 0; a <= RETRY && !okFetch; a++) {
           try {
-            const r = await fetch(url);
-            if (r && r.status === 200) { await c.put(key, r.clone()); okFetch = true; }
+            const r = await fetchWithTimeout(url, limit);
+            if (r && r.status === 200) { await putWithTimeout(c, key, r.clone(), limit); okFetch = true; }
             else if (a === RETRY) failed++;
           } catch (e) { if (a === RETRY) failed++; }
         }
@@ -82,8 +121,10 @@ async function precacheVersion(v) {
       postProgress(done, total, '正在缓存 ' + done + ' / ' + total);
     }));
     await yieldMain();
+    await setPrecacheCursor(v, Math.min(i + CONC, man.files.length));
   }
   try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); if (r && r.status === 200) await c.put(MANIFEST, r.clone()); } catch (e) {}
+  await clearPrecacheCursor(v);
   const msg = failed ? ('缓存完成 ' + done + ' / ' + total + '（' + failed + ' 个失败）') : ('缓存完成 ' + done + ' / ' + total);
   postProgress(done, total, msg);
   return { ok: failed === 0, done: done, total: total, failed: failed };
@@ -208,6 +249,7 @@ self.addEventListener('message', e => {
     (async () => {
       if (!nv) { postMsg({ type: 'RELOAD' }); return; }
       await setInstalledVersion(nv);
+      await clearPrecacheCursor(nv);
       const ks = await caches.keys();
       await Promise.all(ks.map(k => {
         if (k === META) return;

@@ -60,6 +60,9 @@
         else showCacheBar(e.data.done, e.data.total, e.data.msg);
       } else if (e.data.type === 'PRECACHE_DONE') {
         hideCacheBar(e.data.ok, e.data.done, e.data.total, e.data.failed);
+        if (!e.data.ok) {
+          try { setTimeout(function () { precacheStarted = false; startPrecache(); }, 5000); } catch (err) {}
+        }
       } else if (e.data.type === 'UPDATE_READY') {
         onResourcesReady();
       }
