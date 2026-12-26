@@ -457,4 +457,6 @@ html[data-edition="java"] .edition-switch{position:fixed;top:14px;left:50%;trans
 html[data-edition="java"] .java-testing-banner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:none;border:0;box-shadow:none;padding:24px;margin:0;text-align:center;z-index:10}
 html[data-edition="java"] .java-testing-banner b{font-size:var(--ds-fs-xxl);color:var(--ds-warning)}
 html[data-edition="java"] .java-testing-banner span{font-size:var(--ds-fs-lg);color:var(--ds-text-dim)}
-html[data-edition="bedrock"] .edition-switch,html[data-edition="bedrock"] .java-testing-banner{display:none!important}
+html[data-edition="bedrock"] .java-testing-banner{display:none!important}
+.java-back{margin-top:28px;display:inline-flex}
+.java-back-btn{--mc-control-height:52px;min-width:240px;min-height:52px;font-size:var(--ds-fs-lg)}

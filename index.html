@@ -78,7 +78,7 @@
   <mc-button class="ed-btn ed-bedrock" ed="bedrock" size="small" :variant="edition==='bedrock'?'primary':'normal'" icon="mc-cube" @click="__setEdition('bedrock')">基岩版</mc-button>
   <mc-button class="ed-btn ed-java" ed="java" size="small" :variant="edition==='java'?'primary':'normal'" icon="mc-x-command-block" @click="__setEdition('java')">Java 版</mc-button>
 </div>
-<div class="java-testing-banner" v-if="edition==='java'"><b>Java 版 · 测试中</b><span>方块与转换逻辑适配中，当前页面为界面空壳，暂不产出指令。</span></div>
+<div class="java-testing-banner" v-if="edition==='java'"><b>Java 版 · 测试中</b><span>方块与转换逻辑适配中，当前页面为界面空壳，暂不产出指令。</span><span class="oreui-root java-back" data-mc-theme><mc-button class="java-back-btn" variant="primary" icon="mc-cube" @click="__setEdition('bedrock')">切回基岩版</mc-button></span></div>
 <div class="header">
 <div class="header-title"><h1><span class="logo-frame"><img src="icon.png" alt=""></span> <span>我的世界基岩版建筑转换器</span> <span class="hm">小逸罒不迷茫</span></h1>
 <div class="header-tagline">我的世界 Java 版投影文件、Java 版创始人文件转换为基岩版指令盔甲架扫描文件，可以直接导入到游戏内</div></div>
