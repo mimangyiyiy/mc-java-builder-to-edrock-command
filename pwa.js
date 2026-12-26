@@ -227,18 +227,36 @@
       .then(function () { checking = false; });
   }
 
+  var updateWaitTimer = null;
+  var updateWaitElapsed = 0;
   function showUpdate(v, logs) {
     if (state.open && pendingVersion === v) return;
     pendingVersion = v;
     setState({ latest: v, logs: logs || [], pct: 0, downloading: false, ready: false, msg: '', open: true });
-    var s = store();
-    if (s) {
+    function useVue() {
+      var s = store();
+      if (!s) return false;
       uiMode = 'vue';
+      if (updateWaitTimer) { clearInterval(updateWaitTimer); updateWaitTimer = null; }
+      if (banner) { banner.parentNode && banner.parentNode.removeChild(banner); banner = null; }
       syncVue();
-    } else {
-      uiMode = 'native';
-      showNativeBanner();
+      return true;
     }
+    if (useVue()) return;
+    // Vue 弹窗可能尚未挂载，等待就绪后再显示弹窗，避免降级成顶部条
+    uiMode = 'waiting';
+    updateWaitElapsed = 0;
+    window.addEventListener('mc-app-ready', useVue, { once: true });
+    updateWaitTimer = setInterval(function () {
+      if (useVue()) return;
+      updateWaitElapsed += 250;
+      if (updateWaitElapsed >= 15000) {
+        clearInterval(updateWaitTimer);
+        updateWaitTimer = null;
+        uiMode = 'native';
+        showNativeBanner();
+      }
+    }, 250);
   }
 
   function showUpdateDialog(v, logs) { showUpdate(v, logs); }
@@ -350,6 +368,7 @@
 
   function updateLater() {
     updating = false;
+    if (updateWaitTimer) { clearInterval(updateWaitTimer); updateWaitTimer = null; }
     if (banner) { banner.parentNode && banner.parentNode.removeChild(banner); banner = null; }
     setState({ open: false });
     var s = store();

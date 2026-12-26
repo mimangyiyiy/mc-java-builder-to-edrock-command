@@ -822,6 +822,14 @@ async function getCoreSrc(){if(_CORE_SRC)return _CORE_SRC;_CORE_SRC=await fetchT
 async function getKernelSrc(){if(_KERNEL_SRC)return _KERNEL_SRC;_KERNEL_SRC=await fetchText('deepslate-kernel.js');return _KERNEL_SRC}
 var _ENGINE_SRC=null;
 async function getEngineSrc(){if(_ENGINE_SRC)return _ENGINE_SRC;_ENGINE_SRC=await fetchText('pv-engine.js');return _ENGINE_SRC}
+var _THREE_SRC=null;
+async function getThreeSrc(){
+  if(_THREE_SRC)return _THREE_SRC;
+  var s=await fetchText('lib/three.module.js');
+  s=s.replace(/^export\s*\{/m,'window.THREE = {').replace(/<\/script/gi,'<\\/script');
+  _THREE_SRC=s;
+  return _THREE_SRC;
+}
 
 function loadDeepslate(){
   if(_DS_PROMISE)return _DS_PROMISE;
@@ -902,6 +910,7 @@ async function genPreviewHtml(bd,W,H,L,fn,expireAt){
   var fontZh=await getFontB64(),fontLt=await getFontB64Lt();
   var texB64=await getTexB64Map(bd);
   var eng=await getEngineSrc();
+  var threeSrc=await getThreeSrc();
   var tiles=(window._pvTiles&&window._pvTiles.length)?window._pvTiles:[];
   var ks=JSON.stringify(core+'\n'+kern);
   var dname=safe.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]+/g,'_').slice(0,60)||'preview';
@@ -914,7 +923,8 @@ async function genPreviewHtml(bd,W,H,L,fn,expireAt){
 <button id="dlbar" onclick="downloadHtml()">下载预览 HTML</button>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div id="pvErrOverlay"></div><div id="errBox" role="alertdialog"><div class="pv-err-title">预览加载失败</div><div class="pv-err-body" id="errDesc"></div><div class="pv-err-actions"><button class="pv-btn" onclick="(function(){var e=document.getElementById('errBox'),o=document.getElementById('pvErrOverlay');if(e)e.style.display='none';if(o)o.style.display='none'})()">知道了</button></div></div>
-<div class="ft">NBT标注/文字贴方块引擎与本地一致，纹理已内联，可离线查看(需联网加载渲染库 three.js)。内核基于 <a href="https://github.com/PrismarineJS/deepslate" target="_blank" rel="noopener">DeepSlate</a> 转换</div>
+<div class="ft">NBT标注/文字贴方块引擎与本地一致，纹理与渲染库 three.js 均已内联，可完全离线查看。内核基于 <a href="https://github.com/PrismarineJS/deepslate" target="_blank" rel="noopener">DeepSlate</a> 转换</div>
+<script>${threeSrc}</script>
 <script>
 var __K=${ks};
 if(__K){try{(0,eval)(__K)}catch(e){console.warn('kernel eval err',e)}}
@@ -938,11 +948,8 @@ const W=${W},H=${H},L=${L};
 function err(m){var e=document.getElementById('errBox');var o=document.getElementById('pvErrOverlay');var d=document.getElementById('errDesc');if(d)d.textContent=(m||'');if(e)e.style.display='block';if(o)o.style.display='block';log(m)}
 (async function(){
   if(!window.PK){err('内核加载失败：无法解析建筑数据');return}
-  var THREE=null;
-   
-  var cdns=['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','https://unpkg.com/three@0.170.0/build/three.module.js','https://registry.npmmirror.com/three/0.170.0/files/build/three.module.js'];
-  try{THREE=await Promise.any(cdns.map(function(u){return import(u)}))}catch(e){THREE=null}
-  if(!THREE){err('无法从任何 CDN 加载渲染库 three.js，请检查网络后重试');return}
+  var THREE=window.THREE;
+  if(!THREE){err('内置渲染库 three.js 加载失败，请重新下载预览文件');return}
   try{
     var bin=atob(__MCGZ),bytes=new Uint8Array(bin.length);
     for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
