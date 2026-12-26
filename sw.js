@@ -196,11 +196,85 @@ async function precacheVersion(v, kind) {
   return { ok: failed === 0, done: done, total: total, failed: failed };
 }
 
-function runPrecache(ver, kind) {
+async function updateVersion(nv, kind) {
+  const tag = kind || 'UPDATE';
+  const man = await readManifest();
+  if (!man) return precacheVersion(nv, tag);
+  const oldVer = await getInstalledVersion();
+  const oldCache = oldVer && oldVer !== nv ? await caches.open(PREFIX + oldVer) : null;
+  let oldMan = null;
+  try { if (oldCache) { const m = await oldCache.match(MANIFEST); if (m) oldMan = await m.json(); } } catch (e) {}
+  if (!oldMan) return precacheVersion(nv, tag);
+
+  const oldHashes = oldMan.hashes || {};
+  const newHashes = man.hashes || {};
+  const total = man.files.length;
+  const newCache = await caches.open(PREFIX + nv);
+  const changed = [], same = [];
+  for (let i = 0; i < man.files.length; i++) {
+    const u = man.files[i];
+    if (oldHashes[u] && oldHashes[u] === newHashes[u]) same.push(u);
+    else changed.push(u);
+  }
+
+  // 未变化文件直接从旧缓存复制，零网络请求
+  const missing = [];
+  if (same.length && oldCache) {
+    const CC = 80;
+    for (let i = 0; i < same.length; i += CC) {
+      const batch = same.slice(i, i + CC);
+      await Promise.allSettled(batch.map(async (u) => {
+        const abs = new URL(u, self.location.href);
+        const key = abs.origin + normPath(abs.pathname);
+        try {
+          const hit = await oldCache.match(key);
+          if (hit) await newCache.put(key, hit);
+          else missing.push(u);
+        } catch (e) { missing.push(u); }
+      }));
+      if (i % 400 === 0) await yieldMain();
+    }
+  }
+  const toFetch = changed.concat(missing);
+  let done = 0, failed = 0;
+  const CH_CONC = 8;
+  postProgress(0, toFetch.length, '增量更新：仅下载 ' + toFetch.length + ' 个变更文件', tag);
+  for (let i = 0; i < toFetch.length; i += CH_CONC) {
+    const batch = toFetch.slice(i, i + CH_CONC);
+    await Promise.allSettled(batch.map(async (u) => {
+      const abs = new URL(u, self.location.href);
+      const key = abs.origin + normPath(abs.pathname);
+      const h = newHashes[u];
+      const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
+      const limit = /\.(wasm|zip|ttf|otf|woff2?|json)$/i.test(u) ? 60000 : 15000;
+      let ok = false;
+      for (let a = 0; a <= 2 && !ok; a++) {
+        try {
+          const r = await fetchWithTimeout(url, limit);
+          if (r && r.status === 200) { await putWithTimeout(newCache, key, r.clone(), limit); ok = true; }
+        } catch (e) {}
+      }
+      if (!ok) failed++;
+      done++;
+      postProgress(done, toFetch.length, '增量更新 ' + done + ' / ' + toFetch.length, tag);
+    }));
+  }
+  try {
+    const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' });
+    if (r && r.status === 200) await newCache.put(MANIFEST, r.clone());
+  } catch (e) {}
+  if (failed === 0) { await clearPrecacheCursor(nv); donePrecacheVer = nv; }
+  else await setPrecacheCursor(nv, 0);
+  const msg = failed ? ('增量更新完成，' + failed + ' 个变更文件失败') : ('增量更新完成，仅下载 ' + toFetch.length + ' 个变更文件');
+  postProgress(toFetch.length, toFetch.length, msg, tag);
+  return { ok: failed === 0, done: total, total: total, failed: failed, changed: toFetch.length };
+}
+
+function runPrecache(ver, kind, runner) {
   if (activePrecache && activePrecacheVer === ver) return activePrecache;
   if (donePrecacheVer === ver) return Promise.resolve({ ok: true, done: totalOfLastPrecache, total: totalOfLastPrecache, failed: 0, skipped: true });
   activePrecacheVer = ver;
-  activePrecache = precacheVersion(ver, kind).then(function (r) {
+  activePrecache = (runner || function () { return precacheVersion(ver, kind); })().then(function (r) {
     if (r && r.total) totalOfLastPrecache = r.total;
     return r;
   }).finally(function () {
@@ -318,8 +392,8 @@ self.addEventListener('message', e => {
   if (d.type === 'UPDATE') {
     const nv = d.version;
     if (!nv) { postMsg({ type: 'UPDATE_READY' }); return; }
-    const task = runPrecache(nv, 'UPDATE').then((r) => {
-      postMsg({ type: 'UPDATE_READY', ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0 });
+    const task = runPrecache(nv, 'UPDATE', function () { return updateVersion(nv, 'UPDATE'); }).then((r) => {
+      postMsg({ type: 'UPDATE_READY', ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0, changed: r.changed || 0 });
     }).catch(() => {
       postMsg({ type: 'UPDATE_READY', error: true });
     });
