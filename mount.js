@@ -58,10 +58,23 @@
       var help = reactive({ open: false, tab: 'intro' });
       var helpTabs = [
         { label: '新手上手', value: 'intro' },
+        { label: '隐私政策', value: 'privacy' },
+        { label: 'Cookie 说明', value: 'cookie' },
         { label: '开源说明', value: 'about' }
       ];
+      var privacyAck = false;
+      try { privacyAck = localStorage.getItem('mc_privacy_ack') === '1'; } catch (e) {}
+      var cookieNotice = reactive({ show: !privacyAck });
       var update = reactive({ open: false, latest: '', logs: [], pct: 0, downloading: false, ready: false, msg: '' });
-      window.__ui = { ui: ui, form: form, dlg: dlg, modal: modal, restartModal: restartModal, builtin: builtin, busy: busy, help: help, update: update };
+      window.__ui = { ui: ui, form: form, dlg: dlg, modal: modal, restartModal: restartModal, builtin: builtin, busy: busy, help: help, cookieNotice: cookieNotice, update: update };
+      window.__openPrivacy = function (tab) {
+        help.tab = tab || 'privacy';
+        help.open = true;
+      };
+      window.__ackPrivacy = function () {
+        try { localStorage.setItem('mc_privacy_ack', '1'); } catch (e) {}
+        cookieNotice.show = false;
+      };
       window.__dlg = dlg;
       window.__modal = modal;
       window.__restartModal = restartModal;
@@ -92,9 +105,11 @@
         return {
           form: form, ui: ui, modeOpts: modeOpts, tabs: tabs,
           dlg: dlg, modal: modal, restartModal: restartModal, builtin: builtin, busy: busy,
-          help: help, helpTabs: helpTabs, update: update,
+          help: help, helpTabs: helpTabs, cookieNotice: cookieNotice, update: update,
           edition: document.documentElement.getAttribute('data-edition') || 'bedrock',
           __setEdition: _call('__setEdition'),
+          __openPrivacy: _call('__openPrivacy'),
+          __ackPrivacy: _call('__ackPrivacy'),
           sw: _call('sw'),
           tni: _call('tni'),
           onDlgConfirm: function () { if (window.__dlgConfirm) window.__dlgConfirm(); },
