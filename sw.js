@@ -112,55 +112,86 @@ async function precacheVersion(v, kind) {
   const hashes = man.hashes || {};
   const c = await caches.open(PREFIX + v);
   const total = man.files.length;
-  let done = 0;
-  let failed = 0;
-  const CONC = 40;
-  const RETRY = 1;
-  const TIMEOUT = 10000;
+  const CONC = 16;
+  const RETRY = 2;
+  const TIMEOUT = 15000;
   let start = await getPrecacheCursor(v);
   if (start < 0) {
     donePrecacheVer = v;
     return { ok: true, done: total, total: total, failed: 0, skipped: true };
   }
-  const doneKeys = new Set();
+
+  // 一次性读出已缓存键，避免每个文件都做一次 Cache.match
+  const existing = new Set();
+  try {
+    const ks = await c.keys();
+    for (let i = 0; i < ks.length; i++) existing.add(ks[i].url);
+  } catch (e) {}
+
+  async function fetchOne(u, tries) {
+    const abs = new URL(u, self.location.href);
+    const key = abs.origin + normPath(abs.pathname);
+    if (existing.has(key)) return true;
+    const h = hashes[u];
+    const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
+    const big = /\.(wasm|zip|ttf|otf|woff2?|json)$/i.test(u);
+    const limit = big ? 60000 : TIMEOUT;
+    for (let a = 0; a <= tries; a++) {
+      try {
+        const r = await fetchWithTimeout(url, limit);
+        if (r && r.status === 200) {
+          await putWithTimeout(c, key, r.clone(), limit);
+          existing.add(key);
+          return true;
+        }
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  let done = start;
+  const failedUrls = [];
   let batchNo = 0;
   postProgress(done, total, '准备缓存 ' + total + ' 个文件', tag);
-  for (let i = start; i < man.files.length; i += CONC) {
+  for (let i = start; i < total; i += CONC) {
     const batch = man.files.slice(i, i + CONC);
     await Promise.allSettled(batch.map(async (u) => {
-      const abs = new URL(u, self.location.href);
-      const key = abs.origin + normPath(abs.pathname);
-      try {
-        if (doneKeys.has(key)) { done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total, tag); return; }
-        const exist = await c.match(key);
-        if (exist) { doneKeys.add(key); done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total, tag); return; }
-        const h = hashes[u];
-        const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
-        const big = /\.(wasm|zip|ttf|otf|woff2?|json)$/i.test(u);
-        const limit = big ? 45000 : TIMEOUT;
-        let okFetch = false;
-        for (let a = 0; a <= RETRY && !okFetch; a++) {
-          try {
-            const r = await fetchWithTimeout(url, limit);
-            if (r && r.status === 200) { await putWithTimeout(c, key, r.clone(), limit); okFetch = true; }
-            else if (a === RETRY) failed++;
-          } catch (e) { if (a === RETRY) failed++; }
-        }
-        if (okFetch) doneKeys.add(key);
-      } catch (e) { failed++; }
+      if (!(await fetchOne(u, RETRY))) failedUrls.push(u);
       done++;
       postProgress(done, total, '正在缓存 ' + done + ' / ' + total, tag);
     }));
     batchNo++;
-    if (batchNo % 20 === 0) await yieldMain();
-    if (batchNo % 10 === 0 || i + CONC >= man.files.length) {
-      await setPrecacheCursor(v, Math.min(i + CONC, man.files.length));
+    if (batchNo % 10 === 0) await yieldMain();
+    if (batchNo % 8 === 0 || i + CONC >= total) {
+      await setPrecacheCursor(v, Math.min(i + CONC, total));
     }
   }
-  try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); if (r && r.status === 200) await c.put(MANIFEST, r.clone()); } catch (e) {}
-  await clearPrecacheCursor(v);
-  if (failed === 0) donePrecacheVer = v;
-  const msg = failed ? ('缓存完成 ' + done + ' / ' + total + '（' + failed + ' 个失败）') : ('缓存完成 ' + done + ' / ' + total);
+
+  // 失败文件低并发补跑，避免触发边缘限流；进度数字不回退
+  for (let round = 0; round < 2 && failedUrls.length; round++) {
+    const retryList = failedUrls.splice(0, failedUrls.length);
+    const RC = 6;
+    for (let i = 0; i < retryList.length; i += RC) {
+      const batch = retryList.slice(i, i + RC);
+      await Promise.allSettled(batch.map(async (u) => {
+        if (!(await fetchOne(u, 2))) failedUrls.push(u);
+      }));
+      await yieldMain();
+    }
+  }
+
+  const failed = failedUrls.length;
+  try {
+    const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' });
+    if (r && r.status === 200) await c.put(MANIFEST, r.clone());
+  } catch (e) {}
+  if (failed === 0) {
+    await clearPrecacheCursor(v);
+    donePrecacheVer = v;
+  } else {
+    await setPrecacheCursor(v, 0);
+  }
+  const msg = failed ? ('缓存完成 ' + done + ' / ' + total + '（补跑后 ' + failed + ' 个失败）') : ('缓存完成 ' + done + ' / ' + total);
   postProgress(done, total, msg, tag);
   return { ok: failed === 0, done: done, total: total, failed: failed };
 }
