@@ -14,32 +14,13 @@ async function serverVersion() {
   try { const r = await fetch('./version.json', { cache: 'no-cache' }); const j = await r.json(); return (j && j.v) || null; } catch (e) { return null; }
 }
 function postProgress(done, total, msg) {
-  if (self.clients) self.clients.matchAll().then(cs => cs.forEach(c => { try { c.postMessage({ type: 'PROGRESS', done: done, total: total, msg: msg || '' }); } catch (_) {} }));
+  if (!self.clients) return;
+  const now = Date.now();
+  if (now - (postProgress._t || 0) < 200 && done < total) return;
+  postProgress._t = now;
+  self.clients.matchAll({ includeUncontrolled: true }).then(cs => cs.forEach(c => { try { c.postMessage({ type: 'PROGRESS', done: done, total: total, msg: msg || '' }); } catch (_) {} }));
 }
 function yieldMain() { return new Promise(function (res) { setTimeout(res, 0); }); }
-async function warmVersion(v) {
-  const c = await caches.open(PREFIX + v);
-  let entries = [];
-  try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); const j = await r.json(); entries = (j && j.files) || []; } catch (e) {}
-  const total = entries.length;
-  let done = 0;
-  const CONC = 5;
-  postProgress(0, total, '准备下载 ' + total + ' 个文件');
-  for (let i = 0; i < entries.length; i += CONC) {
-    const batch = entries.slice(i, i + CONC);
-    await Promise.all(batch.map(async (u) => {
-      try {
-        const r = await fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-cache' });
-        if (r && r.status === 200) { const abs = new URL(u, self.location.href); await c.put(abs.origin + normPath(abs.pathname), r.clone()); }
-      } catch (e) {}
-      done++;
-      postProgress(done, total, '正在下载资源 ' + done + ' / ' + total);
-    }));
-    await yieldMain();
-  }
-  try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); if (r && r.status === 200) await c.put(MANIFEST, r.clone()); } catch (e) {}
-  postProgress(total, total, '下载完成，可以安装更新');
-}
 function normPath(p) { if (p === '/' || p === '') return '/index.html'; if (p.endsWith('/')) return p + 'index.html'; return p; }
 function cacheKey(url) { return url.origin + normPath(url.pathname); }
 
@@ -54,13 +35,71 @@ async function findInCaches(key) {
   return null;
 }
 
+async function readManifest() {
+  try {
+    const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' });
+    if (!r || !r.ok) return null;
+    const j = await r.json();
+    if (!j || !j.files || !j.files.length) return null;
+    return j;
+  } catch (e) { return null; }
+}
+
+async function precacheVersion(v) {
+  const man = await readManifest();
+  if (!man) {
+    postProgress(0, 0, '资源清单获取失败');
+    return { ok: false, done: 0, total: 0, failed: 0 };
+  }
+  const hashes = man.hashes || {};
+  const c = await caches.open(PREFIX + v);
+  const total = man.files.length;
+  let done = 0;
+  let failed = 0;
+  const CONC = 16;
+  const RETRY = 2;
+  postProgress(0, total, '准备缓存 ' + total + ' 个文件');
+  for (let i = 0; i < man.files.length; i += CONC) {
+    const batch = man.files.slice(i, i + CONC);
+    await Promise.all(batch.map(async (u) => {
+      const abs = new URL(u, self.location.href);
+      const key = abs.origin + normPath(abs.pathname);
+      try {
+        const exist = await c.match(key);
+        if (exist) { done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total); return; }
+        const h = hashes[u];
+        const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
+        let okFetch = false;
+        for (let a = 0; a <= RETRY && !okFetch; a++) {
+          try {
+            const r = await fetch(url);
+            if (r && r.status === 200) { await c.put(key, r.clone()); okFetch = true; }
+            else if (a === RETRY) failed++;
+          } catch (e) { if (a === RETRY) failed++; }
+        }
+      } catch (e) { failed++; }
+      done++;
+      postProgress(done, total, '正在缓存 ' + done + ' / ' + total);
+    }));
+    await yieldMain();
+  }
+  try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); if (r && r.status === 200) await c.put(MANIFEST, r.clone()); } catch (e) {}
+  const msg = failed ? ('缓存完成 ' + done + ' / ' + total + '（' + failed + ' 个失败）') : ('缓存完成 ' + done + ' / ' + total);
+  postProgress(done, total, msg);
+  return { ok: failed === 0, done: done, total: total, failed: failed };
+}
+
+async function currentCache() {
+  const v = await getInstalledVersion();
+  return await caches.open(PREFIX + (v || 'live'));
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
       const installed = await getInstalledVersion();
       if (!installed) {
         const v = await serverVersion() || 'unknown';
-        await warmVersion(v);
         await setInstalledVersion(v);
       }
     } catch (err) {}
@@ -88,24 +127,44 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  const isNav = req.mode === 'navigate';
+  const isDoc = /\.(html|htm)$/i.test(url.pathname);
   e.respondWith((async () => {
     try {
-      const r = await fetch(req, { cache: 'no-cache' });
-      if (!r || r.type === 'error') throw new Error('network error');
-      if (r.status === 200) {
+      if (isNav || isDoc) {
+        const r = await fetch(req, { cache: 'no-cache' });
+        if (!r || r.type === 'error') throw new Error('network error');
         try {
-          const v = await getInstalledVersion() || 'live';
-          const c = await caches.open(PREFIX + v);
+          const c = await currentCache();
           await c.put(cacheKey(url), r.clone());
+          if (isNav && url.pathname === '/') {
+            await c.put(cacheKey(new URL('/index.html', self.location.origin)), r.clone());
+          }
         } catch (_) {}
+        return r;
       }
+      const c = await currentCache();
+      const key = cacheKey(url);
+      const hit = await c.match(key);
+      if (hit) {
+        const fresh = hit.clone();
+        fetch(req).then(async (r) => {
+          if (r && r.status === 200) { try { await c.put(key, r.clone()); } catch (_) {} }
+        }).catch(() => {});
+        return fresh;
+      }
+      const r = await fetch(req);
+      if (!r || r.type === 'error') throw new Error('network error');
+      if (r.status === 200) { try { await c.put(key, r.clone()); } catch (_) {} }
       return r;
     } catch (err) {
       const hit = await findInCaches(cacheKey(url));
       if (hit) return hit;
       if (req.mode === 'navigate') {
-        const home = await findInCaches(new URL('/', self.location.origin));
+        const home = await findInCaches(new URL('/index.html', self.location.origin).href);
         if (home) return home;
+        const root = await findInCaches(new URL('/', self.location.origin).href);
+        if (root) return root;
         return new Response(FALLBACK, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       return new Response('', { status: 204 });
@@ -114,7 +173,7 @@ self.addEventListener('fetch', e => {
 });
 
 function postMsg(msg) {
-  if (self.clients) self.clients.matchAll().then(cs => cs.forEach(c => { try { c.postMessage(msg); } catch (_) {} }));
+  if (self.clients) self.clients.matchAll({ includeUncontrolled: true }).then(cs => cs.forEach(c => { try { c.postMessage(msg); } catch (_) {} }));
 }
 
 self.addEventListener('message', e => {
@@ -123,11 +182,22 @@ self.addEventListener('message', e => {
     getInstalledVersion().then(v => postMsg({ type: 'VERSION', version: v }));
     return;
   }
+  if (d.type === 'PRECACHE') {
+    const v = d.version || null;
+    (async () => {
+      const ver = v || await getInstalledVersion() || await serverVersion() || 'unknown';
+      const r = await precacheVersion(ver);
+      postMsg({ type: 'PRECACHE_DONE', version: ver, ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0 });
+    })().catch(() => {
+      postMsg({ type: 'PRECACHE_DONE', ok: false, done: 0, total: 0, failed: 0 });
+    });
+    return;
+  }
   if (d.type === 'UPDATE') {
     const nv = d.version;
     if (!nv) { postMsg({ type: 'UPDATE_READY' }); return; }
-    warmVersion(nv).then(() => {
-      postMsg({ type: 'UPDATE_READY' });
+    precacheVersion(nv).then((r) => {
+      postMsg({ type: 'UPDATE_READY', ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0 });
     }).catch(() => {
       postMsg({ type: 'UPDATE_READY', error: true });
     });

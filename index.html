@@ -191,6 +191,11 @@
 <script src="./mount.js?v=5.0.01.202609120031"></script>
 <script src="./app.js?v=5.0.01.202609111446"></script>
 <div id="helpFab" class="help-fab"><span class="oreui-root" data-mc-theme><mc-button id="helpBtn" size="small" variant="normal" icon="mc-information" @click="help.open=true">说明</mc-button></span></div>
+<div id="cacheBar" class="cache-bar" hidden>
+  <div class="cache-bar-row"><span class="cache-bar-title">正在缓存到本地</span><span class="cache-bar-pct" id="cachePct">0%</span></div>
+  <div class="cache-bar-track"><div class="cache-bar-fill" id="cacheFill"></div></div>
+  <div class="cache-bar-msg" id="cacheMsg">准备中…</div>
+</div>
 <span class="oreui-root" data-mc-theme>
   <mc-dialog v-model="help.open" title="说明" :close-on-overlay="true">
     <div class="help-body">
@@ -244,5 +249,5 @@
     </template>
   </mc-dialog>
 </span>
-<script src="./pwa.js?v=5.0.17.20261219151500"></script>
+<script src="./pwa.js?v=5.0.18.20260726124500"></script>
 </body></html>

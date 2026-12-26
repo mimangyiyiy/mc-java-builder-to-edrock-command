@@ -55,12 +55,71 @@
       if (e.data.type === 'RELOAD') {
         try { if (pendingVersion) localStorage.setItem('app_version', pendingVersion); } catch (err) {}
         location.reload(true);
-      } else if (e.data.type === 'PROGRESS' && updating) {
-        setProgress(e.data.done, e.data.total, e.data.msg);
+      } else if (e.data.type === 'PROGRESS') {
+        if (updating) setProgress(e.data.done, e.data.total, e.data.msg);
+        else showCacheBar(e.data.done, e.data.total, e.data.msg);
+      } else if (e.data.type === 'PRECACHE_DONE') {
+        hideCacheBar(e.data.ok, e.data.done, e.data.total, e.data.failed);
       } else if (e.data.type === 'UPDATE_READY') {
         onResourcesReady();
       }
     });
+    armPrecache();
+  }
+
+  function armPrecache() {
+    window.addEventListener('mc-app-ready', function () {
+      setTimeout(startPrecache, 300);
+    });
+    setTimeout(startPrecache, 6000);
+  }
+
+  function swTarget() {
+    if (!navigator.serviceWorker) return null;
+    return navigator.serviceWorker.controller || null;
+  }
+
+  var precacheStarted = false;
+  function startPrecache() {
+    if (precacheStarted) return;
+    precacheStarted = true;
+    var t = swTarget();
+    if (!t) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg && reg.active) reg.active.postMessage({ type: 'PRECACHE' });
+      }).catch(function () {});
+      return;
+    }
+    t.postMessage({ type: 'PRECACHE' });
+  }
+
+  var cacheBarTimer = null;
+  function showCacheBar(done, total, msg) {
+    var bar = document.getElementById('cacheBar');
+    if (!bar) return;
+    var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
+    var fill = document.getElementById('cacheFill');
+    var pctEl = document.getElementById('cachePct');
+    var msgEl = document.getElementById('cacheMsg');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (msgEl) msgEl.textContent = msg || ('已缓存 ' + done + ' / ' + total);
+    bar.hidden = false;
+    if (cacheBarTimer) clearTimeout(cacheBarTimer);
+  }
+
+  function hideCacheBar(ok, done, total, failed) {
+    var bar = document.getElementById('cacheBar');
+    if (!bar) return;
+    var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
+    var fill = document.getElementById('cacheFill');
+    var pctEl = document.getElementById('cachePct');
+    var msgEl = document.getElementById('cacheMsg');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (msgEl) msgEl.textContent = ok ? '本地缓存完成，可离线使用' : ('缓存完成，' + (failed || 0) + ' 个文件失败');
+    if (cacheBarTimer) clearTimeout(cacheBarTimer);
+    cacheBarTimer = setTimeout(function () { bar.hidden = true; }, ok ? 2600 : 6000);
   }
 
   function queryInstalledVersion(cb) {

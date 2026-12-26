@@ -535,6 +535,7 @@ py.runPython(await _loadPyFile('./py/app_pv.py?v=20260910c',_mkProg('av','加载
 pr=true;log('Python 内核已就绪');
 for(var _li=0;_li<_loDefs.length;_li++)loPart(_loDefs[_li].id,1);
 loSet(100,'就绪');var _loEl=Date.now()-_loT0;setTimeout(hl,_loEl<1600?(1600-_loEl):1500);st('✓ 就绪');
+try{window.dispatchEvent(new CustomEvent('mc-app-ready'));}catch(e){}
 }catch(e){
 log('Pyodide 初始化失败: '+(e.message||e));
 if(e.stack)log(e.stack);
