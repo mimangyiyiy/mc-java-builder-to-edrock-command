@@ -75,6 +75,18 @@
       setTimeout(startPrecache, 300);
     });
     setTimeout(startPrecache, 6000);
+    try {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        precacheStarted = false;
+        setTimeout(startPrecache, 1500);
+      });
+    } catch (e) {}
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        precacheStarted = false;
+        setTimeout(startPrecache, 800);
+      }
+    });
   }
 
   function swTarget() {
