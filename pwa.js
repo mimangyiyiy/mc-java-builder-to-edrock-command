@@ -56,12 +56,21 @@
         try { if (pendingVersion) localStorage.setItem('app_version', pendingVersion); } catch (err) {}
         location.reload(true);
       } else if (e.data.type === 'PROGRESS') {
-        if (updating) setProgress(e.data.done, e.data.total, e.data.msg);
-        else showCacheBar(e.data.done, e.data.total, e.data.msg);
+        var kind = e.data.kind || 'PRECACHE';
+        if (updating && kind === 'UPDATE') setProgress(e.data.done, e.data.total, e.data.msg);
+        else if (!updating && kind === 'PRECACHE') showCacheBar(e.data.done, e.data.total, e.data.msg);
       } else if (e.data.type === 'PRECACHE_DONE') {
-        hideCacheBar(e.data.ok, e.data.done, e.data.total, e.data.failed);
-        if (!e.data.ok) {
-          try { setTimeout(function () { precacheStarted = false; startPrecache(); }, 5000); } catch (err) {}
+        precacheStarted = false;
+        if (e.data.ok) {
+          precacheDone = true;
+          precacheFails = 0;
+          hideCacheBar(true, e.data.done, e.data.total, e.data.failed);
+        } else {
+          precacheFails++;
+          hideCacheBar(false, e.data.done, e.data.total, e.data.failed);
+          if (precacheFails <= 3) {
+            try { setTimeout(startPrecache, 6000 * precacheFails); } catch (err) {}
+          }
         }
       } else if (e.data.type === 'UPDATE_READY') {
         onResourcesReady();
@@ -74,15 +83,16 @@
     window.addEventListener('mc-app-ready', function () {
       setTimeout(startPrecache, 300);
     });
-    setTimeout(startPrecache, 6000);
+    setTimeout(function () {
+      if (!precacheDone && !navigator.serviceWorker.controller) startPrecache();
+    }, 6000);
     try {
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        precacheStarted = false;
-        setTimeout(startPrecache, 1500);
+        if (!precacheDone) { precacheStarted = false; setTimeout(startPrecache, 1500); }
       });
     } catch (e) {}
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !precacheDone) {
         precacheStarted = false;
         setTimeout(startPrecache, 800);
       }
@@ -95,8 +105,11 @@
   }
 
   var precacheStarted = false;
+  var precacheDone = false;
+  var precacheFails = 0;
+  var lastCacheDone = -1;
   function startPrecache() {
-    if (precacheStarted) return;
+    if (precacheDone || precacheStarted) return;
     precacheStarted = true;
     var t = swTarget();
     if (!t) {
@@ -112,6 +125,8 @@
   function showCacheBar(done, total, msg) {
     var bar = document.getElementById('cacheBar');
     if (!bar) return;
+    if (done < lastCacheDone) return;
+    lastCacheDone = done;
     var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
     var fill = document.getElementById('cacheFill');
     var pctEl = document.getElementById('cachePct');
@@ -134,6 +149,7 @@
     if (pctEl) pctEl.textContent = pct + '%';
     if (msgEl) msgEl.textContent = ok ? '本地缓存完成，可离线使用' : ('缓存完成，' + (failed || 0) + ' 个文件失败');
     if (cacheBarTimer) clearTimeout(cacheBarTimer);
+    lastCacheDone = -1;
     cacheBarTimer = setTimeout(function () { bar.hidden = true; }, ok ? 2600 : 6000);
   }
 
@@ -174,7 +190,10 @@
     if (el2) el2.textContent = 'v' + v;
   }
 
+  var checking = false;
   function checkUpdate() {
+    if (checking) return;
+    checking = true;
     fetch(VER_URL + '?t=' + Date.now(), { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
@@ -183,8 +202,14 @@
           var cur = swVer || null;
           if (!cur) { try { cur = localStorage.getItem('app_version'); } catch (e) {} }
           if (!cur) { try { localStorage.setItem('app_version', j.v); } catch (e) {} cur = j.v; }
+          var cmp = cmpVer(j.v, cur);
+          if (cmp < 0) {
+            try { localStorage.setItem('app_version', j.v); } catch (e) {}
+            setFooterVer(j.v);
+            return;
+          }
+          if (cmp === 0) return;
           setFooterVer(cur);
-          if (cmpVer(j.v, cur) <= 0) return;
           detected = j;
           var history = j.history || [];
           if (!history.length && j.changelog && j.changelog.length) {
@@ -198,10 +223,12 @@
           showUpdate(j.v, logs);
         });
       })
-      .catch(function (e) { console.warn('更新检测失败', e); });
+      .catch(function (e) { console.warn('更新检测失败', e); })
+      .then(function () { checking = false; });
   }
 
   function showUpdate(v, logs) {
+    if (state.open && pendingVersion === v) return;
     pendingVersion = v;
     setState({ latest: v, logs: logs || [], pct: 0, downloading: false, ready: false, msg: '', open: true });
     var s = store();

@@ -13,19 +13,23 @@ function isImage(url) { return /\.(png|jpe?g|gif|webp|svg|ico|bmp)$/i.test(url.p
 async function serverVersion() {
   try { const r = await fetch('./version.json', { cache: 'no-cache' }); const j = await r.json(); return (j && j.v) || null; } catch (e) { return null; }
 }
-function postProgress(done, total, msg) {
+function postProgress(done, total, msg, kind) {
   if (!self.clients) return;
   const now = Date.now();
-  if (now - (postProgress._t || 0) < 400 && done < total) return;
+  const k = kind || 'PRECACHE';
+  const map = postProgress._last || (postProgress._last = {});
+  if (done < total && (map[k] || 0) >= done && now - (postProgress._t || 0) < 400) return;
+  map[k] = done;
   postProgress._t = now;
+  const data = { type: 'PROGRESS', done: done, total: total, msg: msg || '', kind: k };
   if (postProgress._cs && now - (postProgress._ct || 0) < 2000) {
-    postProgress._cs.forEach(c => { try { c.postMessage({ type: 'PROGRESS', done: done, total: total, msg: msg || '' }); } catch (_) {} });
+    postProgress._cs.forEach(c => { try { c.postMessage(data); } catch (_) {} });
     return;
   }
   postProgress._ct = now;
   self.clients.matchAll({ includeUncontrolled: true }).then(cs => {
     postProgress._cs = cs;
-    cs.forEach(c => { try { c.postMessage({ type: 'PROGRESS', done: done, total: total, msg: msg || '' }); } catch (_) {} });
+    cs.forEach(c => { try { c.postMessage(data); } catch (_) {} });
   }).catch(() => {});
 }
 function yieldMain() {
@@ -63,7 +67,6 @@ async function fetchWithTimeout(url, ms, init) {
   const timer = setTimeout(function () { ctrl.abort(); }, ms);
   const opts = Object.assign({}, init || {});
   opts.signal = ctrl.signal;
-  opts.cache = 'no-store';
   try {
     return await fetch(url, opts);
   } finally {
@@ -95,10 +98,15 @@ async function clearPrecacheCursor(v) {
   try { const c = await metaCache(); await c.put('precache-cursor', new Response(JSON.stringify({ v: v, i: -1 }))); } catch (e) {}
 }
 
-async function precacheVersion(v) {
+let activePrecache = null;
+let activePrecacheVer = null;
+let donePrecacheVer = null;
+
+async function precacheVersion(v, kind) {
+  const tag = kind || 'PRECACHE';
   const man = await readManifest();
   if (!man) {
-    postProgress(0, 0, '资源清单获取失败');
+    postProgress(0, 0, '资源清单获取失败', tag);
     return { ok: false, done: 0, total: 0, failed: 0 };
   }
   const hashes = man.hashes || {};
@@ -106,27 +114,30 @@ async function precacheVersion(v) {
   const total = man.files.length;
   let done = 0;
   let failed = 0;
-  const CONC = 12;
-  const RETRY = 2;
-  const TIMEOUT = 15000;
+  const CONC = 40;
+  const RETRY = 1;
+  const TIMEOUT = 10000;
   let start = await getPrecacheCursor(v);
-  if (start < 0) start = 0;
+  if (start < 0) {
+    donePrecacheVer = v;
+    return { ok: true, done: total, total: total, failed: 0, skipped: true };
+  }
   const doneKeys = new Set();
   let batchNo = 0;
-  postProgress(done, total, '准备缓存 ' + total + ' 个文件');
+  postProgress(done, total, '准备缓存 ' + total + ' 个文件', tag);
   for (let i = start; i < man.files.length; i += CONC) {
     const batch = man.files.slice(i, i + CONC);
     await Promise.allSettled(batch.map(async (u) => {
       const abs = new URL(u, self.location.href);
       const key = abs.origin + normPath(abs.pathname);
       try {
-        if (doneKeys.has(key)) { done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total); return; }
+        if (doneKeys.has(key)) { done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total, tag); return; }
         const exist = await c.match(key);
-        if (exist) { doneKeys.add(key); done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total); return; }
+        if (exist) { doneKeys.add(key); done++; postProgress(done, total, '已缓存 ' + done + ' / ' + total, tag); return; }
         const h = hashes[u];
         const url = h ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'h=' + h : u;
         const big = /\.(wasm|zip|ttf|otf|woff2?|json)$/i.test(u);
-        const limit = big ? 60000 : TIMEOUT;
+        const limit = big ? 45000 : TIMEOUT;
         let okFetch = false;
         for (let a = 0; a <= RETRY && !okFetch; a++) {
           try {
@@ -138,7 +149,7 @@ async function precacheVersion(v) {
         if (okFetch) doneKeys.add(key);
       } catch (e) { failed++; }
       done++;
-      postProgress(done, total, '正在缓存 ' + done + ' / ' + total);
+      postProgress(done, total, '正在缓存 ' + done + ' / ' + total, tag);
     }));
     batchNo++;
     if (batchNo % 20 === 0) await yieldMain();
@@ -148,10 +159,26 @@ async function precacheVersion(v) {
   }
   try { const r = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-cache' }); if (r && r.status === 200) await c.put(MANIFEST, r.clone()); } catch (e) {}
   await clearPrecacheCursor(v);
+  if (failed === 0) donePrecacheVer = v;
   const msg = failed ? ('缓存完成 ' + done + ' / ' + total + '（' + failed + ' 个失败）') : ('缓存完成 ' + done + ' / ' + total);
-  postProgress(done, total, msg);
+  postProgress(done, total, msg, tag);
   return { ok: failed === 0, done: done, total: total, failed: failed };
 }
+
+function runPrecache(ver, kind) {
+  if (activePrecache && activePrecacheVer === ver) return activePrecache;
+  if (donePrecacheVer === ver) return Promise.resolve({ ok: true, done: totalOfLastPrecache, total: totalOfLastPrecache, failed: 0, skipped: true });
+  activePrecacheVer = ver;
+  activePrecache = precacheVersion(ver, kind).then(function (r) {
+    if (r && r.total) totalOfLastPrecache = r.total;
+    return r;
+  }).finally(function () {
+    activePrecache = null;
+    activePrecacheVer = null;
+  });
+  return activePrecache;
+}
+let totalOfLastPrecache = 0;
 
 async function currentCache() {
   const v = await getInstalledVersion();
@@ -249,8 +276,8 @@ self.addEventListener('message', e => {
     const v = d.version || null;
     const task = (async () => {
       const ver = v || await getInstalledVersion() || await serverVersion() || 'unknown';
-      const r = await precacheVersion(ver);
-      postMsg({ type: 'PRECACHE_DONE', version: ver, ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0 });
+      const r = await runPrecache(ver, 'PRECACHE');
+      postMsg({ type: 'PRECACHE_DONE', version: ver, ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0, skipped: !!r.skipped });
     })().catch(() => {
       postMsg({ type: 'PRECACHE_DONE', ok: false, done: 0, total: 0, failed: 0 });
     });
@@ -260,7 +287,7 @@ self.addEventListener('message', e => {
   if (d.type === 'UPDATE') {
     const nv = d.version;
     if (!nv) { postMsg({ type: 'UPDATE_READY' }); return; }
-    const task = precacheVersion(nv).then((r) => {
+    const task = runPrecache(nv, 'UPDATE').then((r) => {
       postMsg({ type: 'UPDATE_READY', ok: r.ok, done: r.done, total: r.total, failed: r.failed || 0 });
     }).catch(() => {
       postMsg({ type: 'UPDATE_READY', error: true });
